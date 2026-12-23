@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Amp panel layout</title>
-<meta name="claude:search" content="A layout tool for guitar amplifier front panels, rear panels and chassis tops. Place pots, switches, jacks, sockets and lamps on a blank canvas, see each from the outside and the wiring side, and fit the chassis to the layout. Swap a placed part for another size without moving it, and mark parts rough or confirmed. Group controls so they move, align and duplicate together, and set exact offsets between parts. Drag a chassis edge for more padding. A parts list names every part in one table. Name the layout, and set circuit boards on standoffs. It flags parts that touch, leave no soldering room or sit too close to use comfortably, shows a 3D view and exports a 1:1 drill template. A panel planner or chassis sizing calculator.">
+<meta name="claude:search" content="A layout tool for guitar amplifier front panels, rear panels and chassis tops. Place pots, switches, jacks, sockets and lamps on a blank canvas, see each from the outside and the wiring side, and fit the chassis to the layout. Swap a placed part for another size without moving it, and mark parts rough or confirmed. Group controls so they move, align and duplicate together, and set exact offsets between parts. Drag a chassis edge for more padding. A parts list names every part in one table. Name the layout, and set circuit boards on standoffs. It flags parts that touch, leave no soldering room or sit too close to use comfortably, shows a 3D view and exports a 1:1 drill template. A Label view styles the panel lettering, takes SVG artwork and saves the panel as an SVG. A panel planner or chassis sizing calculator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e6e7e8,#151617);--card:light-dark(#fbfbfa,#202224);--ink:light-dark(#17191b,#eceded);--dim:light-dark(#565b60,#a4a9ae);--line:light-dark(#c3c6c9,#3b3f43);--sel:light-dark(#0b62c4,#6cb0ff);--bad:light-dark(#c01226,#ff6b74);--warn:light-dark(#8f5a00,#f0b041);--use:light-dark(#6a3fc0,#b79cff)}
@@ -39,7 +39,7 @@ section{background:var(--card);border-radius:8px;padding:12px;max-width:100%}
 /* Side panels collapse to an icon. main.nl: no left panel, main.nr: no right panel. Stacked on a narrow window, they collapse to a one-line button. */
 #pal .hd{display:flex;align-items:center;justify-content:space-between;gap:8px}#side{position:relative}#side .fold{position:absolute;top:6px;right:6px}#insp>h2:first-child{padding-right:36px}
 .fold{display:flex;align-items:center;justify-content:center;gap:8px;min-width:32px;min-height:32px;padding:0 6px;border-color:transparent;background:none}.fold svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.fold .shut,.fold span{display:none}.nl #pal .fold .shut,.nr #side .fold .shut{display:block}.nl #pal .fold .open,.nr #side .fold .open,.nl #plist,.nl #pal h2,.nr #insp{display:none!important}
+.fold .shut,.fold span{display:none}.nl #pal .fold .shut,.nr #side .fold .shut{display:block}.nl #pal .fold .open,.nr #side .fold .open,.nl #plist,.nl #ladd,.nl #pal h2,.nr #insp{display:none!important}
 .nl #pal,.nr #side{padding:4px}.nl #pal .fold,.nr #side .fold{position:static;width:100%;min-height:38px}
 @media(min-width:1061px){main.nl{--l:46px}main.nr{--r:46px}}@media(max-width:1060px){.nl #pal .fold span,.nr #side .fold span{display:inline}}
 #plist{margin-top:6px}#pal summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:40px;font-weight:600}
@@ -56,36 +56,43 @@ section{background:var(--card);border-radius:8px;padding:12px;max-width:100%}
 <div id="top" role="toolbar" aria-label="Whole layout">
 <div class="grp"><button id="open" title="Open a saved layout">Open</button><button id="save" title="Save this layout to a file">Save</button><button id="tpl">Drill template</button></div>
 <div class="grp"><button id="undo">Undo</button><button id="redo">Redo</button></div>
-<div class="grp"><select id="r-unit" aria-label="Units"><option value="mm">mm</option><option value="in">inches</option></select><button data-a="fit" title="Trim or grow the chassis to suit the parts. Fixed dimensions stay.">Fit to parts</button></div>
-<div class="grp sp"><label for="sp">Spacing</label><button data-a="less" aria-label="Less spacing">−</button><input type="range" id="sp" min="6" max="40" step="1"><button data-a="more" aria-label="More spacing">+</button><output id="spv" for="sp"></output><button id="setb" popovertarget="set">Edit values</button></div>
+<div class="grp"><select id="r-unit" aria-label="Units"><option value="mm">mm</option><option value="in">inches</option></select><button class="ctl" data-a="fit" title="Trim or grow the chassis to suit the parts. Fixed dimensions stay.">Fit to parts</button></div>
+<div class="grp sp ctl"><label for="sp">Spacing</label><button data-a="less" aria-label="Less spacing">−</button><input type="range" id="sp" min="6" max="40" step="1"><button data-a="more" aria-label="More spacing">+</button><output id="spv" for="sp"></output><button id="setb" popovertarget="set">Edit values</button></div>
 <div class="grp"><button id="prob" title="Show the list of problems"></button></div>
 <p id="msg" role="status"></p><p id="fail" class="hit" role="alert" hidden>Not autosaving: this browser refused. Use Save to keep a copy.</p>
 <button id="clr">Clear all</button><input type="file" id="file" accept=".json" hidden></div>
 <div id="set" popover><h2>Clearance rules</h2><div class="f" id="rules"></div><p class="src">These are for the main layout, and for groups without their own spacing. The Spacing slider sets the comfortable distance and moves the other clearances in proportion. Editing one here sets a new proportion. Placed parts move with it unless locked. Minimum is what physically clears.</p>
 <h2>Extra space around the parts</h2><div class="f" id="pads"></div><p class="src">Beyond the chassis edge clearance. Or drag a chassis edge, with Shift to move both sides. Sides are as seen from the front.</p></div>
 <main>
-<section id="pal"><div class="hd"><h2>Add a part</h2><button class="fold" id="fl" aria-controls="plist"><svg class="open" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 7l-5 5 5 5M19 7l-5 5 5 5"/></svg><svg class="shut" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8.5v7M8.5 12h7"/></svg><span>Add a part</span></button></div><div id="plist"></div></section>
+<section id="pal"><div class="hd"><h2 id="palh">Add a part</h2><button class="fold" id="fl" aria-controls="plist"><svg class="open" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 7l-5 5 5 5M19 7l-5 5 5 5"/></svg><svg class="shut" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8.5v7M8.5 12h7"/></svg><span>Add a part</span></button></div><div id="plist"></div>
+<!-- The left panel in the Label view -->
+<div id="ladd" hidden><button data-a="ltext">Text</button><button data-a="lline0">Line</button><button data-a="lbox">Box</button><button data-a="lart" title="Or drop an SVG file on the panel">SVG artwork…</button><input type="file" id="artf" accept=".svg,image/svg+xml" hidden>
+<label>Show parts<select id="b-parts" data-b="parts"><option value="line">As outlines</option><option value="full">As they will look</option><option value="off">Hidden</option></select></label>
+<button data-a="lsvg" title="This panel at real size, with text left editable">Save panel as SVG</button></div></section>
 <style>
 #stage{padding:12px}#bar{justify-content:space-between;margin-bottom:10px}
 .vw{overflow-x:auto;contain:inline-size;border-radius:6px;background:light-dark(#d5d8da,#0d0e0f)}.vw svg{display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 .cap{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--dim);margin:10px 0 4px}
 #empty{text-align:center;padding:26px 12px 14px}#empty p{margin-bottom:10px}
 #three{height:min(62vh,560px);border-radius:6px;overflow:hidden;background:light-dark(#d5d8da,#0d0e0f);position:relative}
-#iss,#feel,#dups{list-style:none;margin:6px 0 0;padding:0}#iss button,#feel button,#dups button{width:100%;text-align:left;margin-bottom:4px;min-height:36px}
+#iss,#feel,#dups,#labi{list-style:none;margin:6px 0 0;padding:0}#iss button,#feel button,#dups button,#labi button{width:100%;text-align:left;margin-bottom:4px;min-height:36px}
 .hit{color:var(--bad)}.tight{color:var(--warn)}.use{color:var(--use)}.ref{color:var(--warn)}
-svg .p{cursor:grab}svg .x{cursor:pointer}svg .e:hover path{stroke:#3f97ff88}svg .x:hover circle+circle{fill:#c01226}svg .pan{fill:#24272a}svg .alu{fill:#b9bdc0}svg text{font-family:"Barlow Semi Condensed",sans-serif;font-weight:500}
+svg .p{cursor:grab}svg .x{cursor:pointer}svg .e:hover path{stroke:#3f97ff88}svg .x:hover circle+circle{fill:#c01226}svg .pan{fill:#24272a}svg .alu{fill:#b9bdc0}#flat svg text{font-family:"Barlow Semi Condensed",sans-serif;font-weight:500}
+#v3 [data-k]{cursor:grab}#v3 [data-lock]{cursor:pointer}#v3 svg text{pointer-events:none;white-space:pre}body.lab .ctl{display:none!important}#views{margin-right:10px}#views b{font-weight:600;color:var(--warn)}#views [aria-pressed=true] b{color:inherit}#labi .lab{color:var(--warn)}
 #lw{overflow-x:auto}#list table{width:100%;min-width:680px;border-collapse:collapse}#list th{text-align:left;font-weight:500;font-size:14px;color:var(--dim);padding:4px}#list td{padding:3px 4px;border-top:1px solid var(--line)}
 #list td:first-child{width:23%}#list td:nth-child(2){width:27%}#list td:nth-child(3){min-width:110px}#list td:nth-child(4){width:92px}#list td:nth-child(5){width:84px;text-align:center}#list td:last-child{width:104px}#list tr.on td{background:color-mix(in srgb,var(--sel) 14%,transparent)}
 #list input[type=checkbox]{width:20px;min-height:20px;height:20px;margin:0;accent-color:var(--sel);vertical-align:middle}#list td button{width:100%}#list input.dup{border-color:var(--warn)}
 [hidden]{display:none!important}
 </style>
 <section id="stage">
-<div class="row" id="bar"><div class="row" id="tabs"></div><div class="row"><button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button></div></div>
+<div class="row" id="bar"><div class="row" id="tabs"></div><div class="row"><div class="row" id="views" role="group" aria-label="View"><button data-v="ctl" title="Place and move parts">Controls</button><button data-v="lab" title="Type and artwork. Parts are locked.">Labels</button></div><button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button></div></div>
 <div id="empty"><p>Blank canvas. Add parts, and the chassis grows when they need more room. Fit to parts trims it to size.</p><button id="demo">Load an example instead</button></div>
 <div id="flat"><div class="cap"><span id="c1"></span><span><span id="c3" class="use">Violet ring: closer than comfortable. </span>Dashed: what sits behind the panel</span></div><div class="vw" id="v1"></div>
 <div class="cap"><span id="c2"></span><span>Hatched: room for lugs and wire</span></div><div class="vw" id="v2"></div></div>
+<div id="labs" hidden><div class="cap"><span id="c4"></span></div><div class="vw" id="v3"></div></div>
 <div id="three" hidden></div>
 <div id="list" hidden><div class="cap"><span id="lc"></span></div><div id="lw"><table><thead><tr><th>Label</th><th>Type</th><th>Schematic ref</th><th>Panel</th><th>Confirmed</th><th>Clearance</th></tr></thead><tbody id="lb"></tbody></table></div></div>
+<div id="labw" style="margin-top:14px" hidden><h2 id="lh"></h2><ul id="labi"></ul></div>
 <div style="margin-top:14px"><h2 id="ih" tabindex="-1"></h2><ul id="iss"></ul></div>
 <div style="margin-top:14px"><h2 id="fh"></h2><ul id="feel"></ul><h2 id="rh" style="margin-top:14px"></h2><ul id="dups"></ul><p class="src" id="cnt"></p></div>
 </section>
@@ -93,6 +100,8 @@ svg .p{cursor:grab}svg .x{cursor:pointer}svg .e:hover path{stroke:#3f97ff88}svg 
 #side .f,#set .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 #side .f label,#set .f label{display:grid;align-content:end;gap:2px;font-size:14px;color:var(--dim)}#side .w{grid-column:1/-1}
 .src{font-size:14px;color:var(--dim);margin-top:8px}
+#side .sw{display:flex;gap:4px}#side .sw input[type=color]{width:42px;flex:none;padding:3px}#side .f .tk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;min-height:32px}.tk input{width:20px;height:20px;min-height:20px;margin:0;flex:none;accent-color:var(--sel)}
+#ladd{display:grid;gap:4px;margin-top:8px}#ladd button{text-align:left}#ladd label{display:grid;gap:2px;font-size:14px;color:var(--dim);margin:12px 0}@media(max-width:1060px){#ladd{display:flex;flex-wrap:wrap;align-items:end;gap:6px}#ladd label{margin:0}}
 .mem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:end;margin-top:6px}.mem label{display:grid;gap:2px;font-size:14px;color:var(--dim)}
 </style>
 <section id="side"><button class="fold" id="fr" aria-controls="insp"><svg class="open" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7l5 5-5 5M5 7l5 5-5 5"/></svg><svg class="shut" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="17" r="2"/></svg><span>Component details</span></button><div id="insp"></div></section></main>
@@ -149,15 +158,19 @@ const RU={fg:['Outside, minimum',8],cf:['Outside, comfortable',16],wg:['Between 
 /* Sides of the chassis. Left and right as seen from the front. */
 const SIDE={l:'Left',r:'Right',t:'Top',b:'Bottom',k:'Back'};
 const rules=()=>Object.fromEntries(Object.entries(RU).map(([k,v])=>[k,v[1]]));
-const fresh=()=>({name:'',parts:[],my:[],unit:'mm',lock:{w:null,h:null,d:null},box:{x:-100,w:200,v:-40,h:80,d:0},gn:{},gs:{},r:rules(),r0:rules(),id:1});
+/* VER is the version of saved files. Raise it when an older copy of this page would lose something from a new file. 2: Label view. */
+const VER=2;
+const fresh=()=>({v:VER,name:'',parts:[],items:[],st:{front:{},rear:{},top:{}},my:[],unit:'mm',lock:{w:null,h:null,d:null},box:{x:-100,w:200,v:-40,h:80,d:0},gn:{},gs:{},r:rules(),r0:rules(),id:1});
 const num=(v,d=0)=>Number.isFinite(+v)?Math.max(-5000,Math.min(5000,+v)):d;
 const cp=p=>({n:String(p.n||'Part').slice(0,60),k:String(p.k||'any'),np:Math.min(9,num(p.np,1)),hole:[0,1].map(i=>num(p.hole?.[i])),out:[0,1,2].map(i=>num(p.out?.[i])),body:[0,1,2].map(i=>num(p.body?.[i])),lug:[p.lug?.[0]==='side'?'side':'back',num(p.lug?.[1])],scr:num(p.scr),off:Math.max(0,num(p.off)),src:String(p.src||'').slice(0,300),ok:p.ok===true});
 /* Schematic refs: the KiCad references a placed part stands for, such as RV1 and SW2. Takes typed text or a saved list. */
 const refs=v=>[...new Set(String(v??'').toUpperCase().split(/[\s,;]+/).filter(Boolean).map(r=>r.slice(0,20)))].slice(0,12);
 function clean(d){const s=fresh(),G=new Map;if(!d||!Array.isArray(d.parts))return null;
  /* group ids are renumbered; the panel is in the key so a group never spans two panels */
- const grp=(p,sf)=>{let k=sf;return(Array.isArray(p.g)?p.g:[]).slice(0,8).map(x=>{k+='/'+num(x);if(!G.has(k)){const id=s.id++;G.set(k,id);s.gn[id]=String(d.gn?.[x]||'Group').slice(0,40);const o=d.gs?.[x],cf=num(o?.cf);s.gs[id]={...(cf>0&&{cf}),...(o?.hold===true&&{hold:true})}}return G.get(k)})};
- s.parts=d.parts.slice(0,400).map(p=>{const sf=SF[p.sf]?p.sf:'front';return{...cp(p),id:s.id++,sf,x:num(p.x),y:num(p.y),rot:((num(p.rot)%4)+4)%4,lab:String(p.lab||'').slice(0,40),refs:refs(p.refs),up:p.up===true,hold:p.hold===true,turn:((num(p.turn)%4)+4)%4,g:grp(p,sf)}});
+ const grp=(p,sf)=>{let k=sf;return(Array.isArray(p.g)?p.g:[]).slice(0,8).map(x=>{k+='/'+num(x);if(!G.has(k)){const id=s.id++;G.set(k,id);s.gn[id]=String(d.gn?.[x]||'Group').slice(0,40);const o=d.gs?.[x],cf=num(o?.cf);s.gs[id]={...(cf>0&&{cf}),...(o?.hold===true&&{hold:true}),...(o?.st&&{st:sty(o.st)})}}return G.get(k)})};
+ s.parts=d.parts.slice(0,400).map(p=>{const sf=SF[p.sf]?p.sf:'front';return{...cp(p),id:s.id++,sf,x:num(p.x),y:num(p.y),rot:((num(p.rot)%4)+4)%4,lab:String(p.lab||'').slice(0,40),refs:refs(p.refs),up:p.up===true,hold:p.hold===true,turn:((num(p.turn)%4)+4)%4,lb:{x:num(p.lb?.x),y:num(p.lb?.y),hide:p.lb?.hide===true,st:sty(p.lb?.st)},g:grp(p,sf)}});
+ loadArt(d.art);for(const sf in SF)s.st[sf]=sty(d.st?.[sf]);
+ s.items=(Array.isArray(d.items)?d.items:[]).slice(0,500).filter(i=>['text','line','box'].includes(i?.t)||i?.t==='art'&&ART.has(i.src)).map(i=>cleanItem(i,s.id++));
  s.name=String(d.name||'').trim().slice(0,60);s.my=(d.my||[]).slice(0,100).map(cp);s.unit=d.unit==='in'?'in':'mm';
  for(const a of'whd')s.lock[a]=d.lock?.[a]?num(d.lock[a]):null;
  /* files from before the chassis kept its own size: drop the box, and calc() works it out from these */
@@ -271,7 +284,7 @@ function stop([a,b,c,d],dx,dy){const[x,y,w,h]=rect(tab),m=S.r.mg,lim=(v,l,u)=>Ma
 const nm=p=>p.lab||p.n;
 /* Schematic ref to the parts that carry it. More than one part is a mistake, reported as type 'ref', which is never a clearance problem. */
 function claims(){const M=new Map;for(const p of S.parts)for(const r of p.refs)M.has(r)?M.get(r).push(p):M.set(r,[p]);return M}
-function check(){ISS=[];const P=S.parts,m=S.r.mg,add=(t,a,s,g)=>ISS.push({t,a,s,g});
+function check(){ISS=[];const P=S.parts,m=S.r.mg,add=(t,a,s,g,o)=>ISS.push({t,a,s,g,...o});
  const f=v=>fmt(Math.max(0,v));
  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const p=P[i],q=P[j],{fg,cf,wg}=rulesAt(shared(p,q)),a=[p.id,q.id],w=nm(p)+' and '+nm(q);
   if(p.sf===q.sf){const o=mg(outs(p),outs(q)),n=mg(ins(p),ins(q),1);
@@ -287,6 +300,7 @@ function check(){ISS=[];const P=S.parts,m=S.r.mg,add=(t,a,s,g)=>ISS.push({t,a,s,
    if(!o)e=Math.min(e,(p.sf==='top'?C.H:C.D)-s.z1)}
   if(e<-.01)add('hit',[p.id],nm(p)+' runs past the chassis. '+(S.lock.w||S.lock.h||S.lock.d?'A size is fixed, so move it or change that size':'Move it, or use Fit to parts'),e);else if(e<m-.01)add('tight',[p.id],`${nm(p)}: ${f(e)} to the chassis edge, want ${fmt(m)}`,e)}
  for(const[r,L]of claims())if(L.length>1)add('ref',L.map(p=>p.id),r+' is on '+L.map(nm).join(' and '),0);
+ checkLabels(add);
  ISS.sort((a,b)=>(a.t<b.t?-1:a.t>b.t?1:a.g-b.g))}
 
 const U=()=>S.unit==='in'?25.4:1,val=v=>+(v/U()).toFixed(S.unit==='in'?3:1),fmt=v=>S.unit==='in'?(v/25.4).toFixed(2)+'"':(+v.toFixed(1))+' mm';
@@ -337,6 +351,9 @@ const scr=p=>p.scr?ci(-p.scr/2,0,1.65,'#222')+ci(p.scr/2,0,1.65,'#222'):'';
 const stat=id=>{let r='';for(const i of ISS)if(i.a.includes(id)){if(i.t==='hit')return'hit';if(i.t==='tight')r='tight'}return r};
 const crowded=id=>ISS.some(i=>i.t==='use'&&i.a.includes(id));
 function rect(sf){return sf==='front'?[C.X0,C.V0,C.W,C.H]:sf==='rear'?[-C.X0-C.W,C.V0,C.W,C.H]:[C.X0,-C.D,C.W,C.D]}
+/* The plain drawing of one part, without selection or warnings. gz starts a shape's outline, mirrored when m is -1. */
+const gz=(q,m=1)=>q.c?`<circle cx="${m*q.x}" cy="${q.y}" r="${q.w/2}"`:`<rect x="${m*q.x-q.w/2}" y="${q.y-q.h/2}" width="${q.w}" height="${q.h}"`;
+function solid(p,inside){const m=inside?-1:1;return`<g transform="translate(${m*p.x} ${p.y}) scale(${m} 1) rotate(${(inside?brot(p):knobby(p)?0:frot(p))*90})">${inside?back(p):(p.k==='iec'||p.k==='sock'?`<g transform="rotate(${(brot(p)-frot(p))*90})">${scr(p)}</g>`:'')+face(p)}</g>`}
 function draw(inside){const m=inside?-1:1,el=$(inside?'v2':'v1'),R=rect(tab),P=S.parts.filter(p=>p.sf===tab);
  if(!frz||edge){let a=R[0],b=R[1],c=R[0]+R[2],d=R[1]+R[3];for(const p of P)for(const s of[...outs(p),...ins(p)]){a=Math.min(a,s.x-s.w/2);c=Math.max(c,s.x+s.w/2);b=Math.min(b,s.y-s.h/2);d=Math.max(d,s.y+s.h/2)}
   const pad=Math.max(12,(c-a)*.035);a-=pad;c+=pad;b-=pad*(P.some(p=>p.up&&p.lab)?2:1.4);d+=pad;const w=Math.max(c-a,200),mh=w*.2,h=Math.max(d-b,mh);draw.vb=[(a+c)/2-w/2,(b+d)/2-h/2,w,h];
@@ -347,15 +364,15 @@ function draw(inside){const m=inside?-1:1,el=$(inside?'v2':'v1'),R=rect(tab),P=S
  /* chassis edges: drag strips under the parts, each with a grip. The front edge of the top panel is the origin, so it stays put. */
  if(C.any||tab!=='top')for(const k of tab==='top'?'lrk':'lrtb'){const side=k==='l'||k==='r',sg=m*(tab==='rear'?-1:1),x=sg*(k==='l'?C.X0:C.X0+C.W),y=k==='b'?R[1]+R[3]:R[1],cx=side?x:X+R[2]/2,cy=side?R[1]+R[3]/2:y,on=edge?.k===k;
   s+=`<g class="e" data-e="${k}" style="cursor:${side?'ew':'ns'}-resize"><title>Drag to resize. Shift moves both sides. Double-click brings this edge in to the parts.</title><path d="${side?`M${x} ${R[1]}v${R[3]}`:`M${X} ${y}h${R[2]}`}" stroke="${on?'#3f97ff':'transparent'}" stroke-width="${BTN*1.6*px}"${on?' opacity=".5"':''}/>${re(...(side?[4,26]:[26,4]).map(v=>v*px),'#3f97ff','#fff',2*px,cx,cy,px)}</g>`}
- const gz=q=>q.c?`<circle cx="${m*q.x}" cy="${q.y}" r="${q.w/2}"`:`<rect x="${m*q.x-q.w/2}" y="${q.y-q.h/2}" width="${q.w}" height="${q.h}"`;
+ const gz1=q=>gz(q,m);
  const order=[...P].sort((a,b)=>(a.k==='board'?-1:0)-(b.k==='board'?-1:0));
  for(const p of order){const st=stat(p.id),on=sel.has(p.id)&&ukey(p)[0]==='g',col=on?'#3f97ff':st==='hit'?'#ff4452':st==='tight'?'#f0a92e':'';
   s+=`<g class="p" data-id="${p.id}"${within(p)?'':' opacity=".35"'}>`;
-  if(inside)for(const q of ins(p)){const g=rulesAt(p.g).wg/2;s+=gz({...q,w:q.w+2*g,h:q.h+2*g})+` fill="url(#ht)"/>`}
-  s+=`<g transform="translate(${m*p.x} ${p.y}) scale(${m} 1) rotate(${(inside?brot(p):knobby(p)?0:frot(p))*90})">${inside?back(p):(p.k==='iec'||p.k==='sock'?`<g transform="rotate(${(brot(p)-frot(p))*90})">${scr(p)}</g>`:'')+face(p)}</g>`;
-  if(!inside)for(const q of ins(p))s+=gz(q)+` fill="#fff" fill-opacity=".03" stroke="#aeb6bc" stroke-width="${px}" stroke-dasharray="${4*px} ${3*px}"/>`;
-  const cf=rulesAt(p.g).cf;if(!inside&&crowded(p.id))for(const q of outs(p))s+=gz({...q,w:q.w+cf,h:q.h+cf})+` rx="${cf/2}" fill="none" stroke="#b79cff" stroke-width="${1.5*px}" pointer-events="none"/>`;
-  if(col)for(const q of inside?ins(p):(outs(p).length?outs(p):ins(p)))s+=gz(q)+` fill="${st&&!on?col:'none'}" fill-opacity=".25" stroke="${col}" stroke-width="${2.2*px}"/>`;
+  if(inside)for(const q of ins(p)){const g=rulesAt(p.g).wg/2;s+=gz1({...q,w:q.w+2*g,h:q.h+2*g})+` fill="url(#ht)"/>`}
+  s+=solid(p,inside);
+  if(!inside)for(const q of ins(p))s+=gz1(q)+` fill="#fff" fill-opacity=".03" stroke="#aeb6bc" stroke-width="${px}" stroke-dasharray="${4*px} ${3*px}"/>`;
+  const cf=rulesAt(p.g).cf;if(!inside&&crowded(p.id))for(const q of outs(p))s+=gz1({...q,w:q.w+cf,h:q.h+cf})+` rx="${cf/2}" fill="none" stroke="#b79cff" stroke-width="${1.5*px}" pointer-events="none"/>`;
+  if(col)for(const q of inside?ins(p):(outs(p).length?outs(p):ins(p)))s+=gz1(q)+` fill="${st&&!on?col:'none'}" fill-opacity=".25" stroke="${col}" stroke-width="${2.2*px}"/>`;
   s+='</g>'}
  let dy=R[1];
  for(const p of P){const all=inside?ins(p):[...outs(p),...ins(p)],y=p.up?Math.min(...all.map(q=>q.y-q.h/2),p.y)-fs*.35:Math.max(...all.map(q=>q.y+q.h/2),p.y)+fs;
@@ -416,11 +433,227 @@ function pull(e){const E=edge,k=E.k,side=k==='l'||k==='r',a=side?'w':k==='k'?'d'
  const v=+(Math.round(px/E.sc/gr)*gr).toFixed(3),K=e.shiftKey&&k!=='k'?(side?['l','r']:['t','b']):[k],low=K.map(q=>-Math.max(0,S.lock[a]||!S.parts.length?(E.box[a]-10)/K.length:slack(q)));
  K.forEach((q,i)=>push(q,Math.max(v,low[i])));keep();calc();flat();dims()}
 
+/* LABEL VIEW. The same panel with its parts locked, for type and artwork. A part's label (lab) is drawn from here and follows the part.
+ Styles inherit: DEF, then the panel (S.st[panel]), then each group (S.gs[id].st), then the label or text itself. A missing key follows the layer above.
+ font family · size in points · w weight · it italic · cs case · ls letter spacing in % of the size · col colour · al which edge lines up with the part: s left, m centre, e right
+ gap mm from the part to its label · bg panel colour and row (labels in a row share one line): panel only
+ A part's lb: x, y moved from its normal spot, hide, st its own style.
+ S.items is what belongs to the panel itself: t is text, line, box or art. x, y is the top left corner, or for text the point it lines up on and its baseline. sw line thickness, r corner radius, src key in ART. */
+const PT=25.4/72,DEF={font:'Helvetica',size:9,w:400,it:false,cs:'none',ls:0,col:'#f3f3f0',al:'m',gap:2,bg:'#24272a',row:true};
+const lim=(v,a,b)=>Number.isFinite(+v)?Math.min(b,Math.max(a,+v)):undefined,oneOf=(...L)=>v=>L.includes(v)?v:undefined,yes=v=>v===true||v==='1';
+const hex=v=>/^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():/^#[0-9a-f]{3}$/i.test(v)?'#'+[...v.slice(1).toLowerCase()].map(c=>c+c).join(''):undefined;
+/* Every style key and how a typed or loaded value is checked. */
+const STY={font:v=>String(v).replace(/['"\\<>;{}\p{Cc}]/gu,'').trim().slice(0,80)||undefined,size:v=>lim(v,2,300),w:v=>lim(v,100,900),it:yes,cs:oneOf('none','upper'),ls:v=>lim(v,-20,100),col:hex,al:oneOf('s','m','e'),gap:v=>lim(v,-50,200),bg:hex,row:yes};
+const sty=o=>{const r={};for(const k in STY){const v=o?.[k]==null||o[k]===''?undefined:STY[k](o[k]);if(v!==undefined)r[k]=v}return r};
+const styleAt=(sf,path=[],own)=>Object.assign({},DEF,S.st[sf],...path.map(g=>S.gs[g]?.st),own);
+const stack=st=>`'${st.font}', Arial, sans-serif`;
+
+/* Text sizes in mm, measured with the real font and remembered until a font loads. */
+const pen=document.createElement('canvas').getContext('2d'),seen=new Map;
+function measure(txt,st){const key=[txt,st.font,st.w,st.it].join('|');let m=seen.get(key);
+ if(!m){pen.font=`${st.it?'italic ':''}${st.w} 100px ${stack(st)}`;const a=pen.measureText(txt);m={w:a.width/100,up:a.actualBoundingBoxAscent/100,dn:a.actualBoundingBoxDescent/100,cap:pen.measureText('H').actualBoundingBoxAscent/100};seen.set(key,m)}
+ const em=st.size*PT,ls=em*st.ls/100;return{w:m.w*em+ls*Math.max(0,[...txt].length-1),up:m.up*em,dn:m.dn*em,cap:m.cap*em,em,ls}}
+
+/* Everything printed on one panel, with its place in panel mm. k is its key: 'p' + part id for a label, 'i' + item id for the rest. b is its box [left, top, right, bottom]. */
+function marks(sf){const line=(k,txt,st,x,y,o)=>{if(st.cs==='upper')txt=txt.toUpperCase();const m=measure(txt,st),l=x-(st.al==='m'?m.w/2:st.al==='e'?m.w:0);return{k,t:'text',txt,st,x,y,m,b:[l,y-m.up,l+m.w,y+m.dn],...o}};
+ /* a part with nothing on the outside, such as a board, has nothing to label */
+ const L=S.parts.filter(p=>p.sf===sf&&p.lab&&!p.lb.hide&&outs(p).length).map(p=>{const st=styleAt(sf,p.g,p.lb.st),q=outs(p)[0],m=measure(p.lab,st);return{p,st,q,y:p.up?q.y-q.h/2-st.gap:q.y+q.h/2+st.gap+m.cap}});
+ if(styleAt(sf).row){const rows=[];for(const l of L){const r=rows.find(r=>r[0].p.up===l.p.up&&Math.abs(r[0].p.y-l.p.y)<=1);r?r.push(l):rows.push([l])}
+  for(const r of rows){const y=(r[0].p.up?Math.min:Math.max)(...r.map(l=>l.y));r.forEach(l=>l.y=y)}}
+ return[...L.map(({p,st,q,y})=>line('p'+p.id,p.lab,st,q.x+(st.al==='s'?-q.w/2:st.al==='e'?q.w/2:0)+p.lb.x,y+p.lb.y,{p})),
+  ...S.items.filter(i=>i.sf===sf).map(it=>{const st=styleAt(sf,[],it.st),k='i'+it.id;return it.t==='text'?line(k,it.txt,st,it.x,it.y,{it}):{k,t:it.t,it,st,b:[it.x,it.y,it.x+it.w,it.y+it.h]}})]}
+/* Printed text that is hidden by a part, runs into other text, or leaves the panel. Reported as type 'lab', which is never a clearance problem. */
+function checkLabels(add){for(const sf in SF){const R=rect(sf),L=marks(sf).filter(m=>m.t==='text'&&m.txt),P=S.parts.filter(p=>p.sf===sf),q=m=>({x:(m.b[0]+m.b[2])/2,y:(m.b[1]+m.b[3])/2,w:m.b[2]-m.b[0],h:m.b[3]-m.b[1]});
+ L.forEach((m,i)=>{const at={k:m.k,sf};
+  for(const p of P){const g=mg([q(m)],outs(p));if(g<-.05)add('lab',[p.id],`"${m.txt}" is partly covered by ${m.p===p?'its own part':nm(p)}`,g,at)}
+  for(const n of L.slice(i+1)){const g=gap(q(m),q(n));if(g<-.05)add('lab',[],`"${m.txt}" runs into "${n.txt}"`,g,at)}
+  if(m.b[0]<R[0]||m.b[1]<R[1]||m.b[2]>R[0]+R[2]||m.b[3]>R[1]+R[3])add('lab',[],`"${m.txt}" runs off the panel`,0,at)})}}
+
+/* ARTWORK. Imported SVGs live in ART, by key, outside the layout, so undo steps stay small. They have their own autosave slot and are put into saved files.
+ readSvg makes one safe to keep: no scripts or links to other sites. Ids and class names get the key in front, so two drawings can sit in one exported file. */
+const ART=new Map,urls=new Map;
+const artUrl=k=>{if(!urls.has(k))urls.set(k,URL.createObjectURL(new Blob([ART.get(k)],{type:'image/svg+xml'})));return urls.get(k)};
+function readSvg(text,key){const doc=new DOMParser().parseFromString(String(text),'image/svg+xml'),r=doc.documentElement;if(r.localName!=='svg'||doc.getElementsByTagName('parsererror').length)return null;
+ const pre=key?'':'a'+[...text].reduce((h,c)=>Math.imul(h^c.codePointAt(0),16777619)>>>0,2166136261).toString(36),mm=v=>{const[,n,u]=/^\s*([\d.]+)\s*([a-z%]*)/i.exec(v||'')||[],f={'':25.4/96,px:25.4/96,mm:1,cm:10,in:25.4,pt:PT,pc:PT*12}[(u||'').toLowerCase()];return+n>0&&f?n*f:0};
+ let vb=(r.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number),w=mm(r.getAttribute('width')),h=mm(r.getAttribute('height'));
+ if(vb.length!==4||!vb.every(Number.isFinite)||!(vb[2]>0&&vb[3]>0)){if(!w||!h)return null;vb=[0,0,w*96/25.4,h*96/25.4]}
+ if(!w)w=h?h*vb[2]/vb[3]:vb[2]*25.4/96;h=w*vb[3]/vb[2];
+ const all=[r,...r.querySelectorAll('*')],ids=new Set,cls=new Set;
+ for(const e of all){if(/^(script|foreignObject|iframe|handler|listener)$/i.test(e.localName)){e.remove();continue}
+  if(e.id)ids.add(e.id);(e.getAttribute('class')||'').split(/\s+/).filter(Boolean).forEach(c=>cls.add(c))}
+ const safe=v=>v.replace(/@import[^;]*;?/gi,'').replace(/url\(\s*(['"]?)(.*?)\1\s*\)/gi,(_,q,u)=>u[0]==='#'?`url(#${ids.has(u.slice(1))?pre+u.slice(1):u.slice(1)})`:/^data:(image|font)\//i.test(u)?`url("${u}")`:'none');
+ for(const e of all){for(const a of[...e.attributes]){const n=a.localName.toLowerCase();
+   if(n.startsWith('on')||(n==='href'&&!/^(#|data:image\/)/i.test(a.value.trim())))e.removeAttributeNode(a);
+   else if(n==='href'&&a.value.trim()[0]==='#')a.value='#'+pre+a.value.trim().slice(1);
+   else if(n==='id')a.value=pre+a.value;else if(n==='class')a.value=a.value.split(/\s+/).filter(Boolean).map(c=>pre+c).join(' ');
+   else if(/url\(/i.test(a.value))a.value=safe(a.value)}
+  if(e.localName==='style')e.textContent=safe(e.textContent).replace(/([.#])([A-Za-z_][\w-]*)/g,(s,c,n)=>pre&&(c==='.'?cls:ids).has(n)?c+pre+n:s)}
+ for(const a of['width','height','x','y'])r.removeAttribute(a);r.setAttribute('viewBox',vb.join(' '));
+ return{key:key||pre,svg:new XMLSerializer().serializeToString(r),w,h}}
+/* Take in the artwork of a saved file or of the autosave. */
+function loadArt(d){if(d&&typeof d==='object')for(const[k,v]of Object.entries(d).slice(0,100))if(/^a[a-z0-9]{1,10}$/.test(k)&&!ART.has(k)){const a=readSvg(v,k);if(a)ART.set(k,a.svg)}}
+const artOf=st=>Object.fromEntries([...ART].filter(([k])=>st.items.some(i=>i.src===k)));
+const cleanItem=(i,id)=>({id,sf:SF[i.sf]?i.sf:'front',t:i.t,x:num(i.x),y:num(i.y),w:Math.max(0,num(i.w)),h:Math.max(0,num(i.h)),st:sty(i.st),...(i.t==='text'&&{txt:String(i.txt||'').slice(0,120)}),...((i.t==='line'||i.t==='box')&&{sw:lim(i.sw,.05,20)??.4}),...(i.t==='box'&&{r:Math.max(0,num(i.r))}),...(i.t==='art'&&{src:i.src})});
+async function addArt(f){if(f.size>3e6)return say('That SVG is over 3 MB, too large to keep with the layout.');const a=readSvg(await f.text());if(!a)return say(f.name+' could not be read as an SVG with a size.');
+ ART.set(a.key,a.svg);const R=rect(tab),k=Math.min(1,R[2]*.8/a.w,R[3]*.8/a.h),w=+(a.w*k).toFixed(2),h=+(a.h*k).toFixed(2);
+ put({t:'art',src:a.key,w,h,x:R[0]+(R[2]-w)/2,y:R[1]+(R[3]-h)/2});storeArt();commit();say('Added '+f.name+(k<1?', scaled down to fit the panel.':'.'))}
+function put(o){const it=cleanItem({...o,sf:tab},S.id++);S.items.push(it);lsel=new Set(['i'+it.id]);scope='';return it}
+
+/* The plain panel: no selection, handles or guides, so the Label view and the exported SVG share it. parts is line, full or off. art(it) draws one piece of artwork. hits adds what the mouse needs. */
+function panel(sf,{parts,art,hits}){const R=rect(sf),st=styleAt(sf),n=v=>+v.toFixed(3),L=marks(sf),g=(m,s)=>hits?`<g data-k="${m.k}">${s}</g>`:s,of=(t,f)=>L.filter(m=>t.includes(m.t)).map(m=>g(m,f(m))).join('');
+ const hit=(m,e=0)=>hits?`<rect x="${m.b[0]-e}" y="${m.b[1]-e}" width="${m.b[2]-m.b[0]+2*e}" height="${m.b[3]-m.b[1]+2*e}" fill="transparent"/>`:'';
+ const P=S.parts.filter(p=>p.sf===sf&&outs(p).length);
+ return{plate:`<rect x="${n(R[0])}" y="${n(R[1])}" width="${n(R[2])}" height="${n(R[3])}" rx="1.5" fill="${st.bg}"/>`,
+  art:of(['art'],m=>art(m.it)+hit(m)),
+  lines:of(['line','box'],m=>{const{x,y,w,h,sw,r,t}=m.it,s=`fill="none" stroke="${m.st.col}" stroke-width="${sw}"`;return t==='line'?`<path d="M${n(x)} ${n(y)}l${n(w)} ${n(h)}" ${s}/>`+hit(m,1.5):`<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${n(Math.min(r,w/2,h/2))}" ${s}${hits?' pointer-events="none"':''}/>`+(hits?`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="transparent" stroke-width="3" pointer-events="stroke"/>`:'')}),
+  text:of(['text'],({txt,st,m,x,y,...o})=>hit(o,.8)+`<text x="${n(x+(st.al==='m'?m.ls/2:st.al==='e'?m.ls:0))}" y="${n(y)}" text-anchor="${{s:'start',m:'middle',e:'end'}[st.al]}" font-family="${esc(stack(st))}" font-size="${n(m.em)}" font-weight="${st.w}"${st.it?' font-style="italic"':''}${m.ls?` letter-spacing="${n(m.ls)}"`:''} fill="${st.col}">${esc(txt)}</text>`),
+  parts:parts==='off'?'':P.map(p=>{const s=parts==='full'?solid(p,false):outs(p).map(q=>gz(q)+' fill="none" stroke="#8d9296" stroke-width=".3"/>').join('')+(p.hole[0]?gz(shp(p,p.hole[0],p.hole[1],0,0,0,0))+' fill="none" stroke="#8d9296" stroke-width=".25" stroke-dasharray="1 .8"/>':'');
+   return hits?`<g data-k="p${p.id}" data-lock="1">${outs(p).map(q=>gz(q)+' fill="transparent"/>').join('')}${s}</g>`:s}).join('')}}
+/* Export: real size in mm, one named group per layer, and text left as text in the font it names. */
+function panelFile(sf){const R=rect(sf),l=panel(sf,{parts:shown(),art:i=>ART.get(i.src).replace(/<([\w:]*svg)\b/,`<$1 x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}"`)}),g=(id,s)=>s&&`<g id="${id}">${s}</g>\n`;
+ return`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${+R[2].toFixed(3)}mm" height="${+R[3].toFixed(3)}mm" viewBox="${R.map(v=>+v.toFixed(3)).join(' ')}">\n${g('Panel',l.plate)}${g('Artwork',l.art)}${g('Lines',l.lines)}${g('Labels',l.text)}${g('Parts',l.parts)}</svg>`}
+
+let view='ctl',lsel=new Set,scope='',lq=null,typing=false;const imgs=new Map;
+const labv=()=>view==='lab'&&!!SF[tab],shown=()=>folds.parts||'line';
+/* A selected key as the thing it stands for: a part's label or a panel item. at reads its position, place sets it. */
+const thing=k=>{const id=+k.slice(1);return k[0]==='p'?{k,p:S.parts.find(p=>p.id===id&&p.sf===tab)}:{k,it:S.items.find(i=>i.id===id&&i.sf===tab)}};
+const things=()=>[...lsel].map(thing).filter(t=>t.p||t.it),holder=t=>t.p?t.p.lb:t.it;
+const shift=(t,x,y)=>{const h=holder(t);h.x=+(h.x+x).toFixed(3);h.y=+(h.y+y).toFixed(3)};
+const chosen=()=>marks(tab).filter(m=>lsel.has(m.k));
+function setView(v){if(v===view)return;view=v;scope='';if(v==='lab'){lsel=new Set(picked().map(p=>'p'+p.id));sel.clear();inG=[]}else{sel.clear();pick(things().filter(t=>t.p).map(t=>t.p));lsel.clear()}}
+function drawLab(){const el=$('v3'),R=rect(tab),L=marks(tab);
+ if(!frz){const b=[R,...S.parts.filter(p=>p.sf===tab).flatMap(outs).map(q=>[q.x-q.w/2,q.y-q.h/2,q.w,q.h]),...L.map(m=>[m.b[0],m.b[1],m.b[2]-m.b[0],m.b[3]-m.b[1]])],x=Math.min(...b.map(q=>q[0])),y=Math.min(...b.map(q=>q[1])),X=Math.max(...b.map(q=>q[0]+q[2])),Y=Math.max(...b.map(q=>q[1]+q[3])),pad=Math.max(8,(X-x)*.03),w=Math.max(X-x+2*pad,120),h=Math.max(Y-y+2*pad,w*.2);drawLab.vb=[(x+X-w)/2,(y+Y-h)/2,w,h]}
+ const[vx,vy,vw,vh]=drawLab.vb,px=vw/Math.max(280,(el.clientWidth||700)*zoom),l=panel(tab,{parts:shown(),art:i=>`<g data-img="${i.id}"></g>`,hits:true}),bad=new Set(ISS.filter(i=>i.t==='lab'&&i.sf===tab).map(i=>i.k));drawLab.px=px;
+ let s=l.plate+l.art+l.lines+l.text+l.parts;const box=(b,c,x='')=>`<rect x="${b[0]-3*px}" y="${b[1]-3*px}" width="${b[2]-b[0]+6*px}" height="${b[3]-b[1]+6*px}" fill="none" stroke="${c}" stroke-width="${1.5*px}" pointer-events="none" ${x}/>`;
+ for(const m of L)if(bad.has(m.k)&&!lsel.has(m.k))s+=box(m.b,'#f0a92e',`stroke-dasharray="${4*px} ${3*px}"`);
+ for(const m of L)if(lsel.has(m.k))s+=box(m.b,'#3f97ff');
+ /* a selected part whose label is blank or hidden: mark the part, so it is clear what the sidebar is about */
+ for(const t of things())if(t.p&&!L.some(m=>m.k===t.k))for(const q of outs(t.p))s+=box([q.x-q.w/2,q.y-q.h/2,q.x+q.w/2,q.y+q.h/2],'#3f97ff',`stroke-dasharray="${7*px} ${4*px}"`);
+ const one=lsel.size===1&&L.find(m=>lsel.has(m.k)&&m.it&&m.t!=='text');if(one)s+=`<circle data-z="${one.it.id}" cx="${one.b[2]}" cy="${one.b[3]}" r="${BTN*.75*px}" fill="#fff" stroke="#3f97ff" stroke-width="${2*px}" style="cursor:nwse-resize"><title>Drag to resize</title></circle>`;
+ if(guide)s+=guide.map(g=>`<path d="${g[0]==='x'?`M${g[1]} ${vy}v${vh}`:`M${vx} ${g[1]}h${vw}`}" stroke="#3f97ff" stroke-width="${px}" pointer-events="none"/>`).join('');
+ if(lq)s+=`<rect x="${Math.min(lq.a,lq.c)}" y="${Math.min(lq.b,lq.d)}" width="${Math.abs(lq.c-lq.a)}" height="${Math.abs(lq.d-lq.b)}" fill="#3f97ff22" stroke="#3f97ff" stroke-width="${px}"/>`;
+ let g=el.firstElementChild;if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','svg');g.setAttribute('role','img');g.setAttribute('aria-label','Panel artwork from outside');el.append(g);wireLab(g)}
+ g.setAttribute('viewBox',drawLab.vb.join(' '));g.style.width=zoom*100+'%';g.innerHTML=s;
+ /* artwork keeps its image element between redraws, so it does not flicker while something is dragged */
+ for(const e of g.querySelectorAll('[data-img]')){const i=S.items.find(i=>i.id===+e.dataset.img),key=i.id+i.src;let m=imgs.get(key);if(!m){m=document.createElementNS('http://www.w3.org/2000/svg','image');m.setAttribute('href',artUrl(i.src));imgs.set(key,m)}
+  for(const a of['x','y'])m.setAttribute(a,i[a]);m.setAttribute('width',i.w);m.setAttribute('height',i.h);e.append(m)}}
+function wireLab(g){const pt=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(g.getScreenCTM().inverse());return[q.x,q.y]};let d=null;
+ g.addEventListener('pointerdown',e=>{if(e.button)return;document.activeElement?.blur?.();const[x,y]=pt(e),z=e.target.closest('[data-z]'),t=e.target.closest('[data-k]'),k=t?.dataset.k,add=e.shiftKey||e.metaKey||e.ctrlKey,now=performance.now();try{g.setPointerCapture(e.pointerId)}catch{}
+  d={x,y,cx:e.clientX,cy:e.clientY,mv:0,add};
+  if(z){const it=S.items.find(i=>i.id===+z.dataset.z);d.z=it;d.was=[it.w,it.h]}
+  else if(k){if(add)lsel.has(k)?lsel.delete(k):lsel.add(k);else if(!lsel.has(k))lsel=new Set([k]);scope='';typing=false;
+   d.twice=tap&&tap.k===k&&now-tap.t<400;tap={k,t:now};d.k=k;d.lock=!!t.dataset.lock;const L=marks(tab);d.me=L.find(m=>m.k===k);d.rest=L.filter(m=>!lsel.has(m.k));d.from=things().map(t=>[t,holder(t).x,holder(t).y])}
+  else{if(!add)lsel.clear();scope='';typing=false;d.mq=1}
+  frz=1;ui()});
+ g.addEventListener('pointermove',e=>{if(!d)return;if(!d.mv&&Math.hypot(e.clientX-d.cx,e.clientY-d.cy)<4)return;const[x,y]=pt(e);let dx=x-d.x,dy=y-d.y;d.mv=1;tap=null;
+  if(d.mq){lq={a:d.x,b:d.y,c:x,d:y};return drawLab()}
+  if(d.lock)return;
+  if(d.z){const it=d.z,r=v=>+Math.max(0,v).toFixed(2);let w=d.was[0]+dx,h=d.was[1]+dy;
+   if(it.t==='line'){if(Math.abs(w)>=Math.abs(h)){it.w=Math.max(1,r(w));it.h=0}else{it.w=0;it.h=Math.max(1,r(h))}}
+   else if(it.t==='art'){const f=Math.max(.02,Math.max(w/d.was[0],h/d.was[1]));it.w=+(d.was[0]*f).toFixed(3);it.h=+(d.was[1]*f).toFixed(3)}
+   else{it.w=Math.max(1,r(w));it.h=Math.max(1,r(h))}
+   calc();return drawLab()}
+  if(!d.me)return;
+  /* line up with other print (edges, centres, baselines), a part's centre or the middle of the panel */
+  const R=rect(tab),b=d.me.b,tol=6*drawLab.px,X=m=>[m.b[0],(m.b[0]+m.b[2])/2,m.b[2]],Y=m=>m.t==='text'?[m.y]:[m.b[1],m.b[3]],near=(me,to,v)=>{let n=null;me.forEach((a,i)=>to.forEach(L=>{const o=L[i];if(o===undefined)return;const q=o-a-v;if(Math.abs(q)<tol&&(!n||Math.abs(q)<Math.abs(n[0])))n=[q,o]}));return n};
+  const nx=near(X(d.me),[...d.rest.map(X),[,R[0]+R[2]/2],...S.parts.filter(p=>p.sf===tab).map(p=>[,p.x])],dx),ny=near(Y(d.me),d.rest.filter(m=>(m.t==='text')===(d.me.t==='text')).map(Y),dy);
+  guide=[];if(nx){dx+=nx[0];guide.push(['x',nx[1]])}if(ny){dy+=ny[0];guide.push(['y',ny[1]])}
+  for(const[t,fx,fy]of d.from){holder(t).x=+(fx+dx).toFixed(2);holder(t).y=+(fy+dy).toFixed(2)}
+  calc();drawLab()});
+ const up=()=>{if(!d)return;const o=d;d=null;frz=null;guide=null;
+  if(o.mq&&lq){const a=Math.min(lq.a,lq.c),b=Math.max(lq.a,lq.c),c=Math.min(lq.b,lq.d),e=Math.max(lq.b,lq.d);for(const m of marks(tab))if(m.b[0]<b&&m.b[2]>a&&m.b[1]<e&&m.b[3]>c&&!(m.t==='art'&&(m.b[0]<a||m.b[2]>b)))lsel.add(m.k);lq=null;return ui()}
+  if(o.lock&&o.mv)say('Parts are locked here. Switch to Controls to move them.');
+  if(o.mv&&!o.lock&&!o.mq)commit();else ui();
+  if(o.twice&&!o.mv&&$('b-txt')){$('b-txt').focus();$('b-txt').select()}};
+ g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
+ g.addEventListener('dragover',e=>e.preventDefault());g.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)addArt(f)})}
+
+/* FONTS. CSS can use any installed font by name. Listing them all needs the browser's permission, which some pages are not given, so the list starts from common fonts found on this computer and any name can be typed. */
+const COMMON='American Typewriter,Arial,Arial Black,Arial Narrow,Avenir,Avenir Next,Avenir Next Condensed,Bahnschrift,Baskerville,Bodoni 72,Bookman Old Style,Brush Script MT,Calibri,Cambria,Candara,Century Gothic,Chalkboard,Cochin,Consolas,Constantia,Cooper Black,Copperplate,Corbel,Courier New,Didot,DIN Alternate,DIN Condensed,Eurostile,Franklin Gothic Medium,Futura,Gabriola,Garamond,Geneva,Georgia,Gill Sans,Gill Sans MT,Helvetica,Helvetica Neue,Hoefler Text,Impact,Lucida Grande,Marker Felt,Menlo,Monaco,Optima,Palatino,Palatino Linotype,Papyrus,Phosphate,Rockwell,Savoye LET,Segoe UI,Segoe Print,Skia,Snell Roundhand,SignPainter,Tahoma,Times New Roman,Trebuchet MS,Verdana,Zapfino'.split(',');
+const haveFont=n=>['monospace','serif'].some(b=>{const w=f=>{pen.font='72px '+f;return pen.measureText('mmMWQ@wiil1&').width};return w(`"${n}",${b}`)!==w(b)});
+let fonts=null;const fontList=()=>{if(!fonts){try{fonts=JSON.parse(localStorage.getItem(KEY+'-fonts'))}catch{}if(!Array.isArray(fonts)||!fonts.length)fonts=COMMON.filter(haveFont)}return fonts};
+const canList=()=>'queryLocalFonts'in window&&(document.permissionsPolicy||document.featurePolicy)?.allowsFeature?.('local-fonts')!==false;
+async function listFonts(){try{const L=[...new Set((await queryLocalFonts()).map(f=>f.family))].map(f=>STY.font(f)).filter(Boolean).sort((a,b)=>a.localeCompare(b));if(!L.length)throw 0;fonts=L;try{localStorage.setItem(KEY+'-fonts',JSON.stringify(L))}catch{}say(L.length+' fonts listed.');ui()}catch{say('This page may not list your fonts. Choose Type a name instead.')}}
+document.fonts?.addEventListener('loadingdone',()=>fontsIn());
+/* A font arrived: measure again and redraw, without disturbing a field being typed in. */
+function fontsIn(){seen.clear();if(frz)return;if(document.activeElement?.closest?.('#insp input')){calc();flat()}else ui()}
+
+/* SIDEBAR. The style form edits one layer at a time (scope): the selection, a group or the panel. Blank follows the layer above. */
+const inPath=()=>{const T=things();return T.length?(T.every(t=>t.p)?T.map(t=>t.p.g).reduce((a,b)=>{let i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(0,i)}):[]):[...new Set(S.parts.filter(p=>p.sf===tab).flatMap(p=>p.g))]};
+/* What the form writes to, and the style above it. */
+function styleTarget(){const T=things(),sc=scope||(T.length?'sel':'panel');
+ if(sc==='sel'&&T.length)return{sc,L:T.map(t=>holder(t).st??={}),up:T[0].p?styleAt(tab,T[0].p.g):styleAt(tab)};
+ if(sc!=='panel'&&sc!=='sel'){const id=+sc,p=S.parts.find(p=>p.g.includes(id));if(p){S.gs[id]={...S.gs[id]};return{sc,L:[S.gs[id].st??={}],up:styleAt(tab,p.g.slice(0,p.g.indexOf(id)))}}}
+ return{sc:'panel',L:[S.st[tab]],up:DEF}}
+function styleUI(only){const{sc,L,up}=styleTarget(),top=sc==='panel',own=k=>L.every(o=>o[k]===L[0][k])?L[0][k]:null,ask=(k,l)=>!only||only.includes(k)?l():'';
+ const txt=(k,l,f=v=>v)=>ask(k,()=>{const v=own(k);return`<label>${l}<input id="s-${k}" data-s="${k}" inputmode="decimal" value="${v==null?(top?f(up[k]):''):f(v)}" placeholder="${v===null?'Mixed':f(up[k])}"></label>`});
+ const pickS=(k,l,O,c='')=>ask(k,()=>{const v=own(k),name=(O.find(o=>String(o[0])===String(up[k]))||[0,up[k]])[1];return`<label class="${c}">${l}<select id="s-${k}" data-s="${k}">${v===null?'<option value="-" selected>Mixed</option>':''}${top?'':`<option value="">Follow, ${esc(name)}</option>`}${O.map(([a,n])=>`<option value="${esc(a)}" ${String(v??(top?up[k]:NaN))===String(a)?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`});
+ const col=(k,l)=>ask(k,()=>{const v=own(k);return`<label>${l}<span class="sw"><input type="color" id="s-${k}-c" data-s="${k}" value="${v||up[k]}" aria-label="${l}, picker"><input id="s-${k}" data-s="${k}" value="${v||(top?up[k]:'')}" placeholder="${v===null?'Mixed':up[k]}" spellcheck="false"></span></label>`});
+ const f=own('font')||up.font,names=[...new Set([...fontList(),up.font,...(own('font')?[own('font')]:[])])].sort((a,b)=>a.localeCompare(b)),bold=[[100,'Thin'],[200,'Extra light'],[300,'Light'],[400,'Regular'],[500,'Medium'],[600,'Semibold'],[700,'Bold'],[800,'Extra bold'],[900,'Black']];
+ return(typing&&(!only)?`<label class="w">Font name<input id="s-font" data-s="font" value="${esc(own('font')||'')}" placeholder="Exactly as it appears in your font menu" autocomplete="off" spellcheck="false"></label>`:pickS('font','Font',[...names.map(n=>[n,n]),['?','Type a name…']],'w'))
+ +(!only&&!haveFont(f)?`<p class="w src tight" style="margin:0">${esc(f)} is not available to this page, so a substitute is showing.</p>`:'')
+ +(!only&&canList()&&!typing?'<button class="w" data-a="fonts">List all my fonts</button>':'')
+ +(!only&&!canList()&&!typing?'<p class="w src" style="margin:0">This page can’t list your fonts. Choose Type a name… for one that is missing.</p>':'')
+ +txt('size','Size, points')+pickS('w','Weight',bold)+pickS('it','Italic',[[false,'Off'],[true,'On']])+pickS('cs','Case',[['none','As typed'],['upper','Capitals']])+txt('ls','Letter spacing, %')+col('col','Colour')
+ +pickS('al','Align',[['s','Left'],['m','Centre'],['e','Right']])+txt('gap','Gap from the part',val)}
+function scopeUI(){const T=things(),P=inPath(),{sc}=styleTarget();if(!T.length&&!P.length)return'';const t=T.length===1?(T[0].p?'This label':'This text'):`${T.length} selected`;
+ return`<label class="w">Style applies to<select id="b-scope" data-b="scope">${T.length?`<option value="sel" ${sc==='sel'?'selected':''}>${t}</option>`:''}${P.map(g=>`<option value="${g}" ${+sc===g?'selected':''}>${esc(S.gn[g])}, the group</option>`).join('')}<option value="panel" ${sc==='panel'?'selected':''}>Whole ${SF[tab].toLowerCase()} panel</option></select></label>`}
+const lf=(k,l,v,c='')=>`<label class="${c}">${l}<input id="b-${k}" data-b="${k}" inputmode="decimal" value="${v}"></label>`,tick=(k,l,on)=>`<label class="w tk"><input type="checkbox" id="b-${k}" data-b="${k}" ${on?'checked':''}>${l}</label>`;
+function inspLab(){const el=$('insp'),T=things(),R=rect(tab),own=T.some(t=>Object.keys(holder(t).st).length);
+ if(!T.length){const top=styleTarget().sc==='panel',st=styleAt(tab);el.innerHTML=`<h2>${SF[tab]} panel style</h2><div class="f">${scopeUI()}${styleUI()}${top?`<label class="w">Panel colour<span class="sw"><input type="color" id="s-bg-c" data-s="bg" value="${st.bg}" aria-label="Panel colour, picker"><input id="s-bg" data-s="bg" value="${st.bg}" spellcheck="false"></span></label>${tick('row','Labels in a row share one line',st.row)}`:''}</div>${top?btns(['stall','Use this style on every panel']):''}<p class="src">Click a label to style it alone, or a part to give it one. Double-click to retype. Labels follow their part when it moves in Controls.</p>`;return}
+ if(T.length>1){const text=T.every(t=>t.p||t.it.t==='text');el.innerHTML=`<h2>${T.length} selected</h2>${btns(['lleft','Align left'],['lmid','Align centres'],['lright','Align right'],['lline','Same line'],['leven','Space evenly'],...(T.some(t=>t.p)?[['lhome','Reset position']]:[]),...(T.some(t=>t.it)?[['ldup','Duplicate'],['ldel','Delete']]:[]))}<div class="f">${text?scopeUI()+styleUI():styleUI(['col'])}</div>${own?btns(['lplain','Clear own style']):''}`;return}
+ const{p,it}=T[0],pos=o=>lf('x','From left edge',val(o.x-R[0]))+lf('y','From top edge',val(o.y-R[1]));
+ if(p){const none=!outs(p).length;el.innerHTML=`<h2>${p.lab?'Label':'No label yet'}</h2><p class="src" style="margin-top:2px">${esc(p.n)}</p><div class="f"><label class="w">Text<input id="b-txt" data-b="txt" value="${esc(p.lab)}" maxlength="40" placeholder="Volume, Standby…"></label>${none?'':tick('show','Show on the panel',!p.lb.hide)+`<label class="w">Position<select id="b-up" data-b="up"><option value="1" ${p.up?'selected':''}>Above the part</option><option value="0" ${p.up?'':'selected'}>Below the part</option></select></label>`+lf('ox','Moved right by',val(p.lb.x))+lf('oy','Moved down by',val(p.lb.y))+scopeUI()+styleUI()}</div>${none?'':btns(...(p.lb.x||p.lb.y?[['lhome','Reset position']]:[]),...(own?[['lplain','Clear own style']]:[]))}`;return}
+ const name={text:'Text',line:'Line',box:'Box',art:'Artwork'}[it.t];
+ el.innerHTML=`<h2>${name}</h2>${btns(['lcen','Centre on panel'],['ldup','Duplicate'],['ldel','Delete'])}<div class="f">${it.t==='text'?`<label class="w">Text<input id="b-txt" data-b="txt" value="${esc(it.txt)}" maxlength="120"></label>`:''}${pos(it)}${it.t==='text'?scopeUI()+styleUI(null):it.t==='art'?lf('w','Width',val(it.w))+lf('h','Height',val(it.h)):(it.t==='line'?lf('len','Length',val(it.w||it.h)):lf('w','Width',val(it.w))+lf('h','Height',val(it.h)))+lf('sw','Thickness, mm',it.sw)+(it.t==='box'?lf('r','Corner radius',val(it.r)):'')+styleUI(['col'])}</div>${it.t==='text'&&own?btns(['lplain','Clear own style']):''}<p class="src">${it.t==='art'?'Keeps its proportions. ':''}Belongs to the panel, so it stays put when parts move.</p>`}
+/* A changed field in the Label view. v is the number in mm, ok whether it was a number. Returns false if there is nothing to keep. */
+function labSet(t,v,ok){const s=t.dataset.s,b=t.dataset.b,T=things(),{p,it}=T[0]||{};
+ if(s){if(t.value==='-')return false;if(s==='font'&&t.value==='?'){typing=true;ui();$('s-font').focus();return false}
+  const raw=t.value.trim(),n=s==='gap'?v:s==='it'?(raw===''?'':raw==='true'):['size','ls','w'].includes(s)?parseFloat(raw):raw;if(raw!==''&&sty({[s]:n})[s]===undefined){say('That value does not fit there.');ui();return false}
+  for(const o of styleTarget().L)raw===''?delete o[s]:o[s]=sty({[s]:n})[s];if(s==='font')typing=false;return true}
+ if(b==='scope'){scope=t.value;typing=false;ui();return false}
+ if(b==='parts'){folds.parts=t.value;keepFolds();ui();return false}
+ if(b==='row'){S.st[tab].row=t.checked;return true}
+ if(p){if(b==='txt')p.lab=t.value.trim().slice(0,40);else if(b==='up')p.up=t.value==='1';else if(b==='show')p.lb.hide=!t.checked;else if(b==='ox')p.lb.x=ok?v:0;else if(b==='oy')p.lb.y=ok?v:0;return true}
+ if(!it)return false;const R=rect(tab);
+ if(b==='txt'){it.txt=t.value.trim().slice(0,120);if(!it.txt)S.items=S.items.filter(i=>i!==it)}
+ else if(!ok){ui();return false}
+ else if(b==='x')it.x=v+R[0];else if(b==='y')it.y=v+R[1];else if(b==='sw')it.sw=lim(parseFloat(t.value),.05,20);else if(b==='r')it.r=Math.max(0,v);
+ else if(b==='len')it[it.w?'w':'h']=Math.max(1,v);
+ else{const w=Math.max(1,v);if(it.t==='art'){const f=it.h/it.w;it.w=b==='w'?w:w/f;it.h=b==='w'?w*f:w}else it[b]=w}
+ return true}
+/* Buttons of the Label view, added to act. */
+const spot=()=>{const R=rect(tab),n=S.items.filter(i=>i.sf===tab).length%6*4;return[R[0]+R[2]/2,R[1]+Math.min(10,R[3]/4)+n]};
+const lineUp=(f,g)=>{const L=chosen(),v=f(L);L.forEach(m=>shift(thing(m.k),v-g(m),0))},mid=m=>(m.b[0]+m.b[2])/2;
+const labAct={
+ ltext(){const[x,y]=spot();put({t:'text',txt:'Text',x,y})},lline0(){const[x,y]=spot();put({t:'line',x:x-20,y,w:40,h:0})},lbox(){const[x,y]=spot();put({t:'box',x:x-30,y,w:60,h:25,r:2})},lart(){$('artf').click()},
+ lsvg(){give(file('panel-'+tab,' '+tab+' panel')+'.svg',panelFile(tab),'image/svg+xml')},fonts:listFonts,
+ stall(){for(const sf in SF)S.st[sf]={...S.st[tab]};say('All three panels now use this style.')},
+ lleft(){lineUp(L=>Math.min(...L.map(m=>m.b[0])),m=>m.b[0])},lright(){lineUp(L=>Math.max(...L.map(m=>m.b[2])),m=>m.b[2])},lmid(){lineUp(L=>L.reduce((a,m)=>a+mid(m),0)/L.length,mid)},
+ lline(){const L=chosen(),y=m=>m.t==='text'?m.y:m.b[1],v=y(L[0]);L.forEach(m=>shift(thing(m.k),0,v-y(m)))},
+ leven(){const L=chosen().sort((a,b)=>mid(a)-mid(b)),n=L.length-1;if(n<2)return;const a=mid(L[0]),d=(mid(L[n])-a)/n;L.forEach((m,i)=>shift(thing(m.k),a+d*i-mid(m),0))},
+ lcen(){const R=rect(tab);for(const m of chosen())shift(thing(m.k),R[0]+R[2]/2-mid(m),0)},
+ lhome(){for(const t of things())if(t.p)t.p.lb.x=t.p.lb.y=0},lplain(){for(const t of things())holder(t).st={}},
+ ldup(){const n=things().filter(t=>t.it).map(t=>{const c={...structuredClone(t.it),id:S.id++};c.x+=4;c.y+=4;S.items.push(c);return'i'+c.id});if(n.length)lsel=new Set(n)},
+ /* deleting a label only takes it off the panel: its part keeps the name */
+ ldel(){let n=0;for(const t of things())if(t.p){t.p.lb.hide=true;n++}else S.items=S.items.filter(i=>i!==t.it);if(n)say(n>1?n+' labels hidden. Click a part to show its label again.':'Label hidden. Click its part to show it again.')}};
+/* Keys while the Label view is open. Returns true if the key was used. */
+function labKey(e,c,k){if(c&&k==='a'){marks(tab).forEach(m=>lsel.add(m.k));scope='';ui();return true}
+ if(k==='escape'){lsel.clear();scope='';ui();return true}
+ if(!lsel.size)return false;
+ if(k==='delete'||k==='backspace'){labAct.ldel();commit();return true}
+ if(c&&k==='d'){labAct.ldup();commit();return true}
+ if(k==='enter'&&!/BUTTON|SUMMARY/.test(e.target.tagName)&&$('b-txt')){$('b-txt').focus();$('b-txt').select();return true}
+ if(k.startsWith('arrow')){const s=e.shiftKey?5:.5,v=[k==='arrowleft'?-s:k==='arrowright'?s:0,k==='arrowup'?-s:k==='arrowdown'?s:0];things().forEach(t=>shift(t,...v));commit();return true}
+ return false}
+
 /* ACTIONS */
 const snap=()=>{if(!S.box)calc();return JSON.stringify(S)};
 /* Autosave. If the browser refuses, the warning stays up until a save works. A message from say() is left alone when it has just appeared. */
 const AUTO='Autosaved in this browser.';let said=0;
-function store(k=KEY,v=snap()){let ok=true;try{localStorage.setItem(k,v)}catch{ok=false}$('fail').hidden=ok;if(!ok&&$('msg').textContent===AUTO)$('msg').textContent='';else if(ok&&Date.now()-said>500)$('msg').textContent=AUTO;return ok}
+function store(k=KEY,v=snap()){let ok=true;try{localStorage.setItem(k,v)}catch{ok=false}$('fail').hidden=ok&&!artFail;if(!ok&&$('msg').textContent===AUTO)$('msg').textContent='';else if(ok&&Date.now()-said>500)$('msg').textContent=AUTO;return ok}
+/* Artwork has its own slot, written only when a drawing is added. It keeps deleted drawings until the next visit, so undo can bring them back. */
+let artFail=false;const storeArt=()=>{artFail=!store(KEY+'-art',JSON.stringify(Object.fromEntries(ART)))&&!store(KEY+'-art',JSON.stringify(artOf(S)));$('fail').hidden=!artFail;return!artFail};
 function commit(){leave();tidy();const s=snap();if(s!==last){if(last)hist.push(last);if(hist.length>150)hist.shift();fut=[];last=s;store()}ui()}
 function go(a,b){if(!a.length)return;b.push(last);last=a.pop();S=JSON.parse(last);leave();pick(picked());store();ui()}
 /* The panel a new part goes on: the open one. From the parts list, the panel of the selected part. */
@@ -435,7 +668,7 @@ function insert(p,ref){const O=S.parts.filter(q=>q.sf===p.sf&&q.k!=='board'),fro
  const short=(L,o,R)=>Math.ceil(-beside(L,o,R)[0]-1e-6),s=Math.max(...U.filter(o=>o.c<=a.c).map(o=>short(o.L,[p],R)));if(!Number.isFinite(s))return false;p.x=+(p.x+s).toFixed(3);
  for(const[V,g,R]of layers){const me=g?V.find(o=>o.g===g):{L:[],c:a.c};me.L.push(p);const W=V.filter(o=>o!==me&&o.c>me.c),d=Math.max(0,...W.map(o=>short(me.L,o.L,R)));if(d)W.forEach(o=>o.hold||mv(o,d))}
  if(close([...O,p])<=n)return true;for(const[q,x]of from)q.x=x;p.x=was;return false}
-function add(t,lab='',sf=target()){const p={...cp(t),id:S.id++,sf,x:0,y:0,rot:0,lab,refs:[],up:false,hold:false,turn:0,g:[]};if(tab==='3d')tab=sf;
+function add(t,lab='',sf=target()){const p={...cp(t),id:S.id++,sf,x:0,y:0,rot:0,lab,refs:[],up:false,hold:false,turn:0,lb:{x:0,y:0,hide:false,st:{}},g:[]};if(tab==='3d')tab=sf;
  const O=S.parts.filter(q=>q.sf===p.sf),on=O.filter(q=>sel.has(q.id)).sort((a,b)=>a.x-b.x).pop(),ref=on||(inG.length&&O.findLast(within))||O[O.length-1];
  if(ref&&within(ref))p.g=[...inG];
  if(ref){const a=on&&within(on)&&units(O).find(u=>u.L.includes(on));p.x=ref.x;p.y=a?.g?rowY(a):ref.y;p.up=ref.up}
@@ -470,7 +703,7 @@ const layer=path=>path.length?S.gn[path[path.length-1]]:'main layout';
 /* Swap keeps id, panel, position, rotation and label. A knob choice also survives between pots and rotaries, and distance from the panel between chassis blocks. */
 const knobby=p=>p.k==='pot'||p.k==='rot',blocky=p=>TREE['Chassis blocks'].includes(p.k);
 /* Move a part to another panel. It goes to a free spot there, as a new part would. */
-function toPanel(p,sf){remove([p]);if(tab!=='list')tab=sf;sel.clear();inG=[];from=0;const q=add(p,p.lab,sf);q.rot=p.rot;q.up=p.up;q.turn=p.turn;q.refs=p.refs;return q}
+function toPanel(p,sf){remove([p]);if(tab!=='list')tab=sf;sel.clear();inG=[];from=0;const q=add(p,p.lab,sf);q.rot=p.rot;q.up=p.up;q.turn=p.turn;q.refs=p.refs;q.lb=p.lb;return q}
 function swap(p,t){const q=cp(t);if(knobby(p)&&knobby(q))q.out=[...p.out];if(blocky(p)&&blocky(q))q.off=p.off;Object.assign(p,q)}
 const act={
  /* a loose part turns on the spot; a group turns as one piece */
@@ -481,7 +714,7 @@ const act={
  hold(){const U=units(picked()),on=!U.every(u=>held(u.L[0],inG.length));for(const u of U)if(u.g)S.gs[u.g]={...S.gs[u.g],hold:on};else u.L[0].hold=on},
  reset(){const K=units(picked()).filter(u=>u.L[0].k!=='board').sort((a,b)=>xs(a)[0]-xs(b)[0]).map(u=>ukey(u.L[0]));K.forEach(reset);grow()},
  del(){remove(picked())},
- dup(){const n=[];for(const u of units(picked()).sort((a,b)=>xs(a)[0]-xs(b)[0])){const M=new Map,c={L:u.L.map(p=>({...structuredClone(p),id:S.id++,refs:[],g:p.g.map((g,i)=>{if(i<inG.length)return g;if(!M.has(g)){M.set(g,S.id++);S.gn[M.get(g)]=S.gn[g];S.gs[M.get(g)]={...S.gs[g]}}return M.get(g)})}))},O=S.parts.filter(o=>o.sf===c.L[0].sf&&o.k!=='board');
+ dup(){const n=[];for(const u of units(picked()).sort((a,b)=>xs(a)[0]-xs(b)[0])){const M=new Map,c={L:u.L.map(p=>({...structuredClone(p),id:S.id++,refs:[],g:p.g.map((g,i)=>{if(i<inG.length)return g;if(!M.has(g)){M.set(g,S.id++);S.gn[M.get(g)]=S.gn[g];S.gs[M.get(g)]=structuredClone(S.gs[g]||{})}return M.get(g)})}))},O=S.parts.filter(o=>o.sf===c.L[0].sf&&o.k!=='board');
   mv(c,xs(u)[1]-xs(u)[0]);for(let i=0;i<3000&&!c.L.every(q=>O.every(o=>roomy(q,o)));i++)mv(c,1);S.parts.push(...c.L);n.push(...c.L)}pick(n);grow()},
  group(){if(!groupable())return say('Select two or more parts on one panel to group them.');const id=S.id++,used=Object.values(S.gn);let n=1;while(used.includes('Group '+n))n++;S.gn[id]='Group '+n;picked().forEach(p=>p.g.splice(inG.length,0,id))},
  ungroup(){for(const u of units(picked()))if(u.g)u.L.forEach(p=>p.g.splice(inG.length,1))},
@@ -495,13 +728,14 @@ const act={
   const B=U.map(u=>bb(u.L)),g=(B[n][2]-B[0][0]-B.reduce((s,b)=>s+b[2]-b[0],0))/n;let x=B[0][0];U.forEach((u,i)=>{mv(u,x-B[i][0]);x+=B[i][2]-B[i][0]+g})},
  pack(){pack(units(picked()),clear)},packc(){pack(units(picked()),roomy)},
  my(){const p=picked()[0],q=cp(p);if(LIB.some(t=>t.n===p.n))q.n=p.lab||p.n+' (mine)';S.my=S.my.filter(m=>m.n!==q.n).concat(q);say('Saved as "'+q.n+'", alongside the built-in parts of its type.')}};
+Object.assign(act,labAct);
 const say=t=>{$('msg').textContent=t;said=Date.now()};
 
 /* PANELS */
 function calc(){chassis();check()}
 function dims(){const D=[['w','Width','W'],['h','Height','H'],['d','Depth','D']];
  $('dims').innerHTML=D.map(([k,n,K])=>{const ov=S.lock[k]&&C.N[k]>S.lock[k]+.05;return`<label class="${ov?'over':''}">${n}${S.lock[k]?' (fixed)':''}<b>${C[K]?(S.unit==='in'?(C[K]/25.4).toFixed(2)+'"':Math.ceil(C[K]-.01)+' mm'):'–'}</b><input id="lk-${k}" inputmode="decimal" placeholder="Auto" aria-label="Fix ${n.toLowerCase()}, blank lets it grow" title="Type a size to fix it. Blank lets it grow when a new part needs room." value="${S.lock[k]?val(S.lock[k]):''}">${ov?`<span class="hit">needs ${fmt(C.N[k])}</span>`:''}</label>`}).join('');}
-function flat(){if(!SF[tab])return;draw(false);draw(true)}
+function flat(){if(!SF[tab])return;if(labv())return drawLab();draw(false);draw(true)}
 const fld=(k,l,v,c='')=>`<label class="${c}">${l}<input id="f-${k}" data-f="${k}" inputmode="decimal" value="${v}"></label>`;
 const ofKind=K=>[...LIB,...S.my].map((p,i)=>[p,i]).filter(([p])=>K.includes(p.k)||(K.includes('any')&&!KINDS.includes(p.k))).sort((a,b)=>(a[0].cu||0)-(b[0].cu||0));
 /* Swap and status fields, for one part or several. The part's own type is listed first, then its category. */
@@ -577,12 +811,15 @@ function table(){const at=Object.keys(SF),P=[...S.parts].sort((a,b)=>at.indexOf(
 $('lb').addEventListener('focusin',e=>{const id=+e.target.closest('tr').dataset.r1,p=S.parts.find(p=>p.id===id);if(!p||(sel.size===1&&sel.has(id)))return;inG=[...p.g];sel=new Set([id]);ui()});
 /* Enter goes down a column. */
 $('lb').addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||t.tagName!=='INPUT')return;e.preventDefault();const n=t.closest('tr')[e.shiftKey?'previousElementSibling':'nextElementSibling']?.querySelector(`[data-c="${t.dataset.c}"]`)?.id;t.blur();const u=$(n||t.id);u?.focus();u?.select?.()});
-function ui(){calc();const three=tab==='3d',list=tab==='list';
+function ui(){calc();const three=tab==='3d',list=tab==='list',lab=labv();for(const k of lsel)if(!(k=>k.p||k.it)(thing(k)))lsel.delete(k);
+ document.body.classList.toggle('lab',lab);$('views').hidden=!SF[tab];$('labs').hidden=!lab;$('plist').hidden=lab;$('ladd').hidden=!lab;$('palh').textContent=lab?'Add to the panel':'Add a part';$('b-parts').value=shown();
+ const labIss=ISS.filter(i=>i.t==='lab'),here=labIss.filter(i=>i.sf===tab);for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v===view);$('views').lastElementChild.innerHTML='Labels'+(here.length?` <b title="Labels to look at">${here.length}</b>`:'');
+ $('c4').textContent=SF[tab]?SF[tab]+' panel artwork. Parts are locked':'';$('labw').hidden=!lab;$('lh').textContent=here.length?here.length+(here.length>1?' labels':' label')+' to look at':'Labels are clear of the parts';$('labi').innerHTML=here.slice(0,40).map(i=>`<li><button data-i="${ISS.indexOf(i)}" class="lab">${esc(i.s)}</button></li>`).join('');
  $('tabs').innerHTML=[...Object.entries(SF),['3d','3D'],['list','Parts list']].map(([k,n])=>{const c=S.parts.filter(p=>p.sf===k).length,h=S.parts.some(p=>p.sf===k&&stat(p.id)==='hit');return`<button data-t="${k}" aria-pressed="${k===tab}"${h?' title="Has a collision"':''}>${n}${c?' '+c:''}${h?'<i class="dot" role="img" aria-label="has a collision"></i>':''}</button>`}).join('');
- $('empty').hidden=!!S.parts.length||three;$('flat').hidden=!SF[tab];$('three').hidden=!three;$('list').hidden=!list||!S.parts.length;$('zi').disabled=$('zo').disabled=!SF[tab];
+ $('empty').hidden=!!S.parts.length||three||lab;$('flat').hidden=!SF[tab]||lab;$('three').hidden=!three;$('list').hidden=!list||!S.parts.length;$('zi').disabled=$('zo').disabled=!SF[tab];
  $('c1').textContent=inG.length?'Editing inside '+inG.map(g=>S.gn[g]).join(', ')+'. Esc to leave':SF[tab]?({front:'Front panel, as the player sees it',rear:'Rear panel, from behind the amp',top:'Chassis top, from above, front edge at the bottom'})[tab]:'';
  $('c2').textContent=tab==='top'?'From underneath, sockets and wiring':'Inside, wiring side (mirrored)';
- if(three)draw3();else if(list)table();else flat();dims();insp();
+ if(three)draw3();else if(list)table();else flat();dims();lab?inspLab():insp();
  const fit=ISS.filter(i=>i.t==='hit'||i.t==='tight'),use=ISS.filter(i=>i.t==='use'),dup=ISS.filter(i=>i.t==='ref'),li=(i,h)=>`<li><button data-i="${ISS.indexOf(i)}" class="${i.t}">${h}${esc(i.s)}</button></li>`,ok=S.parts.filter(p=>p.ok).length;
  const pb=$('prob');pb.className=fit[0]?.t||'';pb.disabled=!fit.length;pb.textContent=fit.length?fit.length+(fit.length>1?' problems':' problem'):S.parts.length?'No problems':'No parts';
  $('ih').textContent=fit.length?fit.length+(fit.length>1?' things':' thing')+' to look at':S.parts.length?'Everything clears':'';
@@ -595,12 +832,14 @@ function ui(){calc();const three=tab==='3d',list=tab==='list';
  $('pads').innerHTML=Object.entries(SIDE).map(([k,l])=>{const v=slack(k),fx=S.lock[k==='k'?'d':k==='l'||k==='r'?'w':'h'];return`<label>${l}<input id="e-${k}" data-e="${k}" inputmode="decimal" value="${v===null?'':val(v)}"${fx||v===null?` disabled title="${fx?'This dimension is fixed':'No parts yet'}"`:''}></label>`}).join('');
  $('rules').innerHTML=Object.entries(RU).map(([k,[l]])=>`<label>${l}<input id="r-${k}" data-r="${k}" inputmode="decimal" value="${val(S.r[k])}"></label>`).join('');$('r-unit').value=S.unit;$('sp').value=S.r.cf;$('spv').textContent=fmt(S.r.cf);$('sp').setAttribute('aria-valuetext',fmt(S.r.cf)+' between knobs and switches')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.t){tab=d.t;sel.clear();inG=[];from=0;commit()}else if(d.p){const t=[...LIB,...S.my][+d.p];if(t.cu)dt=true;add(t);commit();if(tab==='list'&&!matchMedia('(pointer:coarse)').matches)$('c-lab-'+[...sel][0])?.focus()}
- else if(d.c==='go'){const p=S.parts.find(p=>p.id===+b.closest('tr').dataset.r1);tab=p.sf;inG=[...p.g];sel=new Set([p.id]);ui()}
- else if(d.a){act[d.a]();commit();if(b.id&&!b.isConnected&&!e.detail)$(b.id)?.focus()}else if(d.m){const p=S.parts.find(p=>p.id===+d.m);inG=[...p.g];pick([p]);ui()}
+ if(d.v){setView(d.v);ui()}else if(d.t){tab=d.t;lsel.clear();scope='';typing=false;sel.clear();inG=[];from=0;commit()}else if(d.p){const t=[...LIB,...S.my][+d.p];if(t.cu)dt=true;add(t);commit();if(tab==='list'&&!matchMedia('(pointer:coarse)').matches)$('c-lab-'+[...sel][0])?.focus()}
+ else if(d.c==='go'){const p=S.parts.find(p=>p.id===+b.closest('tr').dataset.r1);view='ctl';tab=p.sf;inG=[...p.g];sel=new Set([p.id]);ui()}
+ else if(d.a){act[d.a]();commit();if(d.a==='ltext'){$('b-txt').focus();$('b-txt').select()}if(b.id&&!b.isConnected&&!e.detail)$(b.id)?.focus()}else if(d.m){const p=S.parts.find(p=>p.id===+d.m);inG=[...p.g];pick([p]);ui()}
  /* two parts of one group open that group; otherwise whole groups are selected */
- else if(d.i){const i=ISS[+d.i],P=i.a.map(a=>S.parts.find(p=>p.id===a)),p=P[0];if(tab!=='3d')tab=p.sf;inG=[];if(P[1])while(p.g.length>inG.length&&P.every(q=>q.g[inG.length]===p.g[inG.length]))inG=p.g.slice(0,inG.length+1);pick(P);ui()}});
+ else if(d.i&&ISS[+d.i].t==='lab'){lsel=new Set([ISS[+d.i].k]);scope='';ui()}
+ else if(d.i){view='ctl';lsel.clear();const i=ISS[+d.i],P=i.a.map(a=>S.parts.find(p=>p.id===a)),p=P[0];if(tab!=='3d')tab=p.sf;inG=[];if(P[1])while(p.g.length>inG.length&&P.every(q=>q.g[inG.length]===p.g[inG.length]))inG=p.g.slice(0,inG.length+1);pick(P);ui()}});
 document.addEventListener('change',e=>{const t=e.target,id=t.id;if(id==='file')return;
+ if(id==='artf'){const f=t.files[0];t.value='';if(f)addArt(f);return}
  const v=parseFloat(t.value)*U(),ok=Number.isFinite(v);
  if(id.startsWith('lk-')){const k=id[3];if(!ok||v<=0)S.lock[k]=null;else{const B=S.box;if(k==='w')B.x+=(B.w-v)/2;if(k==='h')B.v+=(B.h-v)/2;B[k]=S.lock[k]=v;keep()}}
  else if(id==='name')S.name=t.value.trim().slice(0,60);else if(id==='sp')space(+t.value);else if(id==='gsp')gspace(+t.value);else if(id==='r-unit')S.unit=t.value;else if(t.dataset.r){if(ok){const k=t.dataset.r;if(k==='gr')S.r.gr=S.r0.gr=Math.max(.1,v);else respace('r'+k,()=>{S.r[k]=Math.max(0,v);S.r0={...S.r}})}}
@@ -608,6 +847,7 @@ document.addEventListener('change',e=>{const t=e.target,id=t.id;if(id==='file')r
  else if(t.dataset.c){const p=S.parts.find(p=>p.id===+t.closest('tr').dataset.r1),c=t.dataset.c;if(!p)return;if(c==='lab')p.lab=t.value.trim().slice(0,40);else if(c==='refs')p.refs=refs(t.value);else if(c==='ok')p.ok=t.checked;else if(c==='sw'){const q=[...LIB,...S.my][t.value];if(t.value===''||!q)return;swap(p,q)}
   else if(c==='sf'){const q=toPanel(p,t.value);commit();$('c-sf-'+q.id)?.focus();return}}
  else if(t.dataset.l){const p=S.parts.find(p=>p.id===+t.dataset.l);if(p)p.lab=t.value.trim().slice(0,40)}
+ else if(t.dataset.s||t.dataset.b){if(!labSet(t,v,ok))return}
  else if(t.dataset.f){const f=t.dataset.f,L=picked(),p=L[0]||(f==='gs'&&S.parts.find(within));if(!p)return;const R=rect(p.sf);
   if(f==='pitch'){if(ok&&v>0){const c=u=>(xs(u)[0]+xs(u)[1])/2,U=units(L).sort((a,b)=>c(a)-c(b)),x=c(U[0]);U.forEach((u,i)=>mv(u,x+i*v-c(u)))}}
   else if(f==='gn')S.gn[p.g[inG.length]]=t.value.trim().slice(0,40)||'Group';
@@ -624,13 +864,16 @@ document.addEventListener('change',e=>{const t=e.target,id=t.id;if(id==='file')r
   else if(f==='x'){const b=base(p);if(ok)p.x=v+(b?b.x:R[0])}else if(f==='y'){const b=base(p);if(ok)p.y=b?b.y-v:p.sf==='top'?-v:v+R[1]}
   else if(f==='scr'||f==='off')p[f]=ok?Math.max(0,v):0;else{const[a,b]=f.split('.');p[a][b]=ok?Math.max(0,v):0}}
  else return;commit()});
-document.addEventListener('input',e=>{const t=e.target,g=t.id==='gsp';if(!g&&t.id!=='sp')return;g?gspace(+t.value):space(+t.value);calc();flat();dims();$(g?'gspv':'spv').textContent=fmt(+t.value)});
+document.addEventListener('input',e=>{const t=e.target,g=t.id==='gsp';
+ /* a colour picker shows its colour while it is open; closing it keeps the change */
+ if(t.type==='color'){for(const o of styleTarget().L)o[t.dataset.s]=t.value;calc();drawLab();return}if(!g&&t.id!=='sp')return;g?gspace(+t.value):space(+t.value);calc();flat();dims();$(g?'gspv':'spv').textContent=fmt(+t.value)});
 /* Fields are redrawn after each change, so Tab finds its next field again by id. In a group, Tab runs from label to label. */
 document.addEventListener('keydown',e=>{const box=e.key==='Tab'&&e.target.closest?.('#side,#set');if(!box)return;
  if(e.target.dataset.l){const Q=[...box.querySelectorAll('[data-l]')],n=Q[Q.indexOf(e.target)+(e.shiftKey?-1:1)]?.id;if(n){e.preventDefault();e.target.blur();$(n).focus();$(n).select()}return}
  const F=[...box.querySelectorAll('input,select')],n=F[F.indexOf(e.target)+(e.shiftKey?-1:1)]?.id;if(n&&F.includes(e.target))setTimeout(()=>{const t=$(n);if(t&&t!==document.activeElement&&(document.activeElement===document.body||!document.activeElement)){t.focus();t.select?.()}})});
 document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const c=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
  if(c&&k==='z'){e.shiftKey?go(fut,hist):go(hist,fut)}else if(c&&k==='y')go(fut,hist);
+ else if(labv()){if(!labKey(e,c,k))return}
  else if(c&&k==='a'){S.parts.forEach(p=>p.sf===tab&&within(p)&&sel.add(p.id));ui()}
  else if(k==='escape'){if($('set').matches(':popover-open'))return;if(inG.length)out();else{sel.clear();ui()}}
  else if(!sel.size)return;else if(c&&k==='g'){e.shiftKey?act.ungroup():act.group();commit()}else if(k==='enter'){if(/BUTTON|SUMMARY/.test(e.target.tagName))return;act.enter();ui()}else if(k==='delete'||k==='backspace'){act.del();commit()}
@@ -641,15 +884,15 @@ $('undo').onclick=()=>go(hist,fut);$('redo').onclick=()=>go(fut,hist);
 /* The spacing panel opens under its button, kept inside the window. */
 $('set').addEventListener('toggle',e=>{if(e.newState!=='open')return;const b=$('setb').getBoundingClientRect(),p=$('set');p.style.top=Math.max(8,Math.min(b.bottom+6,innerHeight-p.offsetHeight-8))+'px';p.style.left=Math.max(8,Math.min(b.left,innerWidth-p.offsetWidth-8))+'px'});
 /* Collapsed side panels, remembered in this browser. */
-let folds={};try{folds=JSON.parse(localStorage.getItem(KEY+'-folds'))||{}}catch{}
+let folds={};const keepFolds=()=>{try{localStorage.setItem(KEY+'-folds',JSON.stringify(folds))}catch{}};try{folds=JSON.parse(localStorage.getItem(KEY+'-folds'))||{}}catch{}
 for(const[id,c,n]of[['fl','nl','parts list'],['fr','nr','component details']]){const b=$(id),set=()=>{document.querySelector('main').classList.toggle(c,!!folds[c]);b.setAttribute('aria-expanded',!folds[c]);b.title=(folds[c]?'Show ':'Hide ')+n;b.setAttribute('aria-label',b.title)};
- b.onclick=()=>{folds[c]=!folds[c];set();try{localStorage.setItem(KEY+'-folds',JSON.stringify(folds))}catch{}};set()}
+ b.onclick=()=>{folds[c]=!folds[c];set();keepFolds()};set()}
 $('zi').onclick=()=>{zoom=Math.min(5,zoom*1.4);ui()};$('zo').onclick=()=>{zoom=Math.max(1,zoom/1.4);ui()};
 /* A trackpad pinch arrives as a wheel event with ctrlKey. Over a drawing it zooms the drawing around the pointer; elsewhere it is ignored, so it can't magnify the whole browser tab. The 3D view zooms itself. */
 document.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const v=e.target.closest?.('.vw');if(!v)return;
  const old=zoom,x=e.clientX-v.getBoundingClientRect().left;zoom=Math.min(5,Math.max(1,zoom*Math.exp(-Math.max(-30,Math.min(30,e.deltaY))*.01)));
  if(zoom===old)return;const at=(v.scrollLeft+x)/old;flat();v.scrollLeft=at*zoom-x},{passive:false,capture:true});
-$('clr').onclick=()=>{const{my,r,r0,unit}=S;S={...fresh(),my,r,r0,unit};sel.clear();inG=[];commit();say('Cleared. Undo brings it back.')};
+$('clr').onclick=()=>{lsel.clear();const{my,r,r0,unit}=S;S={...fresh(),my,r,r0,unit};sel.clear();inG=[];commit();say('Cleared. Undo brings it back.')};
 const by=n=>LIB.find(p=>p.n===n);
 $('demo').onclick=()=>{const run=(sf,L)=>{tab=sf;sel.clear();inG=[];for(const[n,l]of L)add(by(n),l)};
  run('front',[['1/4" jack, open frame','Input'],['Mini SPDT','Bright'],['Pot 24mm','Volume'],['Pot 24mm','Treble'],['Pot 24mm','Middle'],['Pot 24mm','Bass'],['Mini DPDT','Voice'],['Rotary 1P6T / 2P6T','Deep'],['Pot 24mm','Master'],['Power / standby toggle','Standby'],['Power / standby toggle','Power'],['Pilot light (jewel)','']]);
@@ -665,9 +908,11 @@ async function give(name,data,type){const blob=new Blob([data],{type});
  if(!window.claude?.use){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);return say('Downloaded '+name+'.')}
  const d=await window.claude.use('downloads');if(!d)return say('Downloads are not available in this view.');
  try{await d.save({filename:name,data:blob});say('Saved '+name+'.')}catch{say('Not saved.')}}
-$('save').onclick=()=>give(file('amp-panel-layout')+'.json',JSON.stringify(S,null,1),'application/json');
+/* A saved file is the layout with its artwork put in. */
+const full=()=>({...S,art:artOf(S)});
+$('save').onclick=()=>give(file('amp-panel-layout')+'.json',JSON.stringify(full(),null,1),'application/json');
 $('open').onclick=()=>$('file').click();
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const n=clean(JSON.parse(await f.text()));if(!n)throw 0;/* files from before layouts had names */const old=f.name.replace(/\.json$/i,'').slice(0,60);if(!n.name&&!/^amp-panel-layout\b/.test(old))n.name=old;S=n;sel.clear();inG=[];commit();say('Opened '+f.name+'.')}catch{say('That file is not a layout saved from this page.')}};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const raw=JSON.parse(await f.text()),n=clean(raw);if(!n)throw 0;/* files from before layouts had names */const old=f.name.replace(/\.json$/i,'').slice(0,60);if(!n.name&&!/^amp-panel-layout\b/.test(old))n.name=old;S=n;sel.clear();lsel.clear();inG=[];storeArt();commit();say('Opened '+f.name+'.'+(num(raw.v)>VER?' It was saved by a newer version of this page, so some details may be missing. Keep the original file.':''))}catch{say('That file is not a layout saved from this page.')}};
 function template(sf){const R=rect(sf),m=10,W=R[2]+2*m,H=R[3]+2*m+16;let s=`<rect x="${R[0]}" y="${R[1]}" width="${R[2]}" height="${R[3]}" fill="none" stroke="#000" stroke-width=".25"/>`;
  for(const p of S.parts){if(p.sf!==sf)continue;const[w,h]=p.hole,q=w?shp(p,w,h,0,0,0,0):null,x=p.x,y=p.y;
   if(q){s+=q.c?ci(x,y,w/2,'none','#000',.2):re(q.w,q.h,'none','#000',0,x,y,.2);s+=`<path d="M${x-3} ${y}h6M${x} ${y-3}v6" stroke="#000" stroke-width=".15"/><text x="${x}" y="${y+q.h/2+3.4}" font-size="2.6" text-anchor="middle">${esc(p.lab||p.n)} ${q.c?'dia '+w:q.w+' x '+q.h}${p.ok?'':' (rough)'}</text>`}
@@ -699,8 +944,8 @@ async function draw3(){const el=$('three');if(!T3){if(ld)return;ld=1;el.textCont
  if(T3.fit&&C.any){T3.fit=0;const d=Math.max(C.W,C.D*1.4,C.H*2)*1.75/Math.min(1.4,Math.max(.7,cam.aspect||1));cam.position.set(-d*.35,d*.42,d*.85);oc.target.set(0,0,0);oc.update()}T3.rn()}
 
 /* START */
-let boot=null;try{boot=clean(JSON.parse(localStorage.getItem(KEY)))}catch{}
-if(boot)S=boot;last=snap();if(store(KEY+'-test','1'))try{localStorage.removeItem(KEY+'-test')}catch{}window.claude?.hot?.snapshot?.(()=>S);
-const ro=new ResizeObserver(()=>{if(!frz)flat()});ui();ro.observe($('stage'));
+let boot=null,ahead=false;try{loadArt(JSON.parse(localStorage.getItem(KEY+'-art')))}catch{}try{const raw=JSON.parse(localStorage.getItem(KEY));ahead=num(raw?.v)>VER;boot=clean(raw)}catch{}
+if(boot)S=boot;for(const k of[...ART.keys()])if(!S.items.some(i=>i.src===k))ART.delete(k);last=snap();if(store(KEY+'-test','1'))try{localStorage.removeItem(KEY+'-test')}catch{}window.claude?.hot?.snapshot?.(full);
+const ro=new ResizeObserver(()=>{if(!frz)flat()});ui();ro.observe($('stage'));if(ahead)say('This layout was saved by a newer version of this page. Reload before editing, or some details may be lost.');
 if(!boot)window.claude?.hot?.ready?.(d=>{const n=clean(d);if(n&&n.parts.length&&!S.parts.length){S=n;last=snap();ui()}});
 }</script></body></html>
