@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Amp panel layout</title>
-<meta name="claude:search" content="A layout tool for guitar amplifier front panels, rear panels and chassis tops. Place pots, switches, jacks, sockets and lamps on a blank canvas, see each from the outside and the wiring side, and the chassis size follows from the layout. It flags parts that touch or leave no soldering room, shows a 3D view and exports a 1:1 drill template. A panel planner or chassis sizing calculator.">
+<meta name="claude:search" content="A layout tool for guitar amplifier front panels, rear panels and chassis tops. Place pots, switches, jacks, sockets and lamps on a blank canvas, see each from the outside and the wiring side, and the chassis size follows from the layout. Swap a placed part for another size without moving it, and mark parts rough or confirmed. Group controls so they move, align and duplicate together, and set exact offsets between parts. Drag a chassis edge for more padding. It flags parts that touch, leave no soldering room or sit too close to use comfortably, shows a 3D view and exports a 1:1 drill template. A panel planner or chassis sizing calculator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e6e7e8,#151617);--card:light-dark(#fbfbfa,#202224);--ink:light-dark(#17191b,#eceded);--dim:light-dark(#565b60,#a4a9ae);--line:light-dark(#c3c6c9,#3b3f43);--sel:light-dark(#0b62c4,#6cb0ff);--bad:light-dark(#c01226,#ff6b74);--warn:light-dark(#8f5a00,#f0b041)}
+:root{color-scheme:light dark;--bg:light-dark(#e6e7e8,#151617);--card:light-dark(#fbfbfa,#202224);--ink:light-dark(#17191b,#eceded);--dim:light-dark(#565b60,#a4a9ae);--line:light-dark(#c3c6c9,#3b3f43);--sel:light-dark(#0b62c4,#6cb0ff);--bad:light-dark(#c01226,#ff6b74);--warn:light-dark(#8f5a00,#f0b041);--use:light-dark(#6a3fc0,#b79cff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -43,27 +43,30 @@ section{background:var(--card);border-radius:8px;padding:12px}
 .cap{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--dim);margin:10px 0 4px}
 #empty{text-align:center;padding:26px 12px 14px}#empty p{margin-bottom:10px}
 #three{height:min(62vh,560px);border-radius:6px;overflow:hidden;background:light-dark(#d5d8da,#0d0e0f);position:relative}
-#iss{list-style:none;margin:6px 0 0;padding:0}#iss button{width:100%;text-align:left;margin-bottom:4px;min-height:36px}
-.hit{color:var(--bad)}.tight{color:var(--warn)}
-svg .p{cursor:grab}svg .pan{fill:#24272a}svg .alu{fill:#b9bdc0}svg text{font-family:"Barlow Semi Condensed",sans-serif;font-weight:500}
+#iss,#feel{list-style:none;margin:6px 0 0;padding:0}#iss button,#feel button{width:100%;text-align:left;margin-bottom:4px;min-height:36px}
+.hit{color:var(--bad)}.tight{color:var(--warn)}.use{color:var(--use)}
+svg .p{cursor:grab}svg .x{cursor:pointer}svg .e:hover path{stroke:#3f97ff88}svg .x:hover circle+circle{fill:#c01226}svg .pan{fill:#24272a}svg .alu{fill:#b9bdc0}svg text{font-family:"Barlow Semi Condensed",sans-serif;font-weight:500}
 [hidden]{display:none!important}
 </style>
 <section id="stage">
 <div class="row" id="bar"><div class="row" id="tabs"></div><div class="row"><button id="undo">Undo</button><button id="redo">Redo</button><button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button></div></div>
 <div id="empty"><p>Blank canvas. Add parts and the chassis grows around them.</p><button id="demo">Load an example instead</button></div>
-<div id="flat"><div class="cap"><span id="c1"></span><span>Dashed: what sits behind the panel</span></div><div class="vw" id="v1"></div>
+<div id="flat"><div class="cap"><span id="c1"></span><span><span id="c3" class="use">Violet ring: closer than comfortable. </span>Dashed: what sits behind the panel</span></div><div class="vw" id="v1"></div>
 <div class="cap"><span id="c2"></span><span>Hatched: room for lugs and wire</span></div><div class="vw" id="v2"></div></div>
 <div id="three" hidden></div>
 <div style="margin-top:14px"><h2 id="ih"></h2><ul id="iss"></ul></div>
+<div style="margin-top:14px"><h2 id="fh"></h2><ul id="feel"></ul><p class="src" id="cnt"></p></div>
 </section>
 <style>
 #side{display:grid;gap:18px}#side .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
-#side .f label{display:grid;gap:2px;font-size:14px;color:var(--dim)}#side .w{grid-column:1/-1}
+#side .f label{display:grid;align-content:end;gap:2px;font-size:14px;color:var(--dim)}#side .w{grid-column:1/-1}
 .src{font-size:14px;color:var(--dim);margin-top:8px}
+.mem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:end;margin-top:6px}.mem label{display:grid;gap:2px;font-size:14px;color:var(--dim)}
 @media(max-width:1060px) and (min-width:620px){#side{grid-template-columns:1fr 1fr}}
 </style>
 <section id="side"><div id="insp"></div>
-<div><h2>Clearance rules</h2><div class="f" id="rules"></div></div>
+<div><h2>Clearance rules</h2><div class="f" id="rules"></div><p class="src">Minimum is what physically clears. Comfortable is finger room between knobs and switches.</p></div>
+<div><h2>Extra padding</h2><div class="f" id="pads"></div><p class="src">Or drag a chassis edge. Hold Shift to move both sides. Sides are as seen from the front.</p></div>
 <div><h2>File</h2><div class="row" style="margin-top:8px"><button id="save">Save layout</button><button id="open">Open layout</button><button id="tpl">Drill template</button><button id="clr">Clear all</button></div><input type="file" id="file" accept=".json" hidden><p class="src" id="msg" role="status">Kept in this browser as you work. Save a file for anything you want to keep.</p></div>
 </section></main>
 <script>{
@@ -113,23 +116,34 @@ const LIB=[
 const TREE={Pots:['pot'],Switches:{Toggle:['tog'],Rotary:['rot'],Rocker:['rock']},Indicators:['lamp'],Jacks:['jack'],'Tube sockets':['sock'],Power:['iec','fuse'],'Chassis blocks':['block','board','any']};
 const KN=[['1/2" knob',12.7],['3/4" knob',19],['1" skirted knob',25.4],['Chicken head (sweep)',38],['No knob',14]];
 const SF={front:'Front',rear:'Rear',top:'Top'};
-const RU={fg:['Between knobs / controls',8],wg:['Between bodies inside',5],mg:['To chassis edge',8],gr:['Snap grid',1]};
-const fresh=()=>({parts:[],my:[],unit:'mm',lock:{w:null,h:null,d:null},o:{x:0,v:0},r:{fg:8,wg:5,mg:8,gr:1},id:1});
+/* CLEARANCE RULES: label, default mm. fg applies to everything outside, cf only between hand controls (CTRL). */
+const CTRL=['pot','rot','tog','rock'];
+const RU={fg:['Outside, minimum',8],cf:['Outside, comfortable',16],wg:['Between bodies inside',5],mg:['To chassis edge',8],gr:['Snap grid',1]};
+/* EXTRA PADDING beyond the chassis edge rule, set by dragging a chassis edge. Left and right as seen from the front. */
+const PAD={l:'Left',r:'Right',t:'Top',b:'Bottom',k:'Back'};
+const fresh=()=>({parts:[],my:[],unit:'mm',lock:{w:null,h:null,d:null},pad:{l:0,r:0,t:0,b:0,k:0},gn:{},o:{x:0,v:0},r:Object.fromEntries(Object.entries(RU).map(([k,v])=>[k,v[1]])),id:1});
 const num=(v,d=0)=>Number.isFinite(+v)?Math.max(-5000,Math.min(5000,+v)):d;
-const cp=p=>({n:String(p.n||'Part').slice(0,60),k:String(p.k||'any'),np:Math.min(9,num(p.np,1)),hole:[0,1].map(i=>num(p.hole?.[i])),out:[0,1,2].map(i=>num(p.out?.[i])),body:[0,1,2].map(i=>num(p.body?.[i])),lug:[p.lug?.[0]==='side'?'side':'back',num(p.lug?.[1])],scr:num(p.scr),src:String(p.src||'').slice(0,300)});
-function clean(d){const s=fresh();if(!d||!Array.isArray(d.parts))return null;
- s.parts=d.parts.slice(0,400).map(p=>({...cp(p),id:s.id++,sf:SF[p.sf]?p.sf:'front',x:num(p.x),y:num(p.y),rot:((num(p.rot)%4)+4)%4,lab:String(p.lab||'').slice(0,40)}));
+const cp=p=>({n:String(p.n||'Part').slice(0,60),k:String(p.k||'any'),np:Math.min(9,num(p.np,1)),hole:[0,1].map(i=>num(p.hole?.[i])),out:[0,1,2].map(i=>num(p.out?.[i])),body:[0,1,2].map(i=>num(p.body?.[i])),lug:[p.lug?.[0]==='side'?'side':'back',num(p.lug?.[1])],scr:num(p.scr),src:String(p.src||'').slice(0,300),ok:p.ok===true});
+function clean(d){const s=fresh(),G=new Map;if(!d||!Array.isArray(d.parts))return null;
+ /* group ids are renumbered; the panel is in the key so a group never spans two panels */
+ const grp=(p,sf)=>{let k=sf;return(Array.isArray(p.g)?p.g:[]).slice(0,8).map(x=>{k+='/'+num(x);if(!G.has(k)){const id=s.id++;G.set(k,id);s.gn[id]=String(d.gn?.[x]||'Group').slice(0,40)}return G.get(k)})};
+ s.parts=d.parts.slice(0,400).map(p=>{const sf=SF[p.sf]?p.sf:'front';return{...cp(p),id:s.id++,sf,x:num(p.x),y:num(p.y),rot:((num(p.rot)%4)+4)%4,lab:String(p.lab||'').slice(0,40),up:p.up===true,turn:((num(p.turn)%4)+4)%4,g:grp(p,sf)}});
  s.my=(d.my||[]).slice(0,100).map(cp);s.unit=d.unit==='in'?'in':'mm';
- for(const a of'whd')s.lock[a]=d.lock?.[a]?num(d.lock[a]):null;s.o={x:num(d.o?.x),v:num(d.o?.v)};for(const k in RU)s.r[k]=Math.max(k==='gr'?.1:0,num(d.r?.[k],RU[k][1]));return s}
-let S=fresh(),tab='front',sel=new Set,zoom=1,hist=[],fut=[],last=null,C,ISS=[],frz=null,guide=null;
+ for(const a in PAD)s.pad[a]=Math.max(0,num(d.pad?.[a]));for(const a of'whd')s.lock[a]=d.lock?.[a]?num(d.lock[a]):null;s.o={x:num(d.o?.x),v:num(d.o?.v)};for(const k in RU)s.r[k]=Math.max(k==='gr'?.1:0,num(d.r?.[k],RU[k][1]));return s}
+let S=fresh(),tab='front',sel=new Set,zoom=1,hist=[],fut=[],last=null,C,ISS=[],frz=null,guide=null,inG=[],from=0,wiring=false;
 const KEY='amp-panel-layout-1';
 
 /* GEOMETRY. Each part's x,y is in its own panel as seen from OUTSIDE (y down). Top panel: y=0 is the front edge. */
-function shp(p,w,h,x,y,z0,z1){let q={c:!h,x,y,w,h:h||w,z0,z1};
- for(let i=0;i<p.rot;i++)q={...q,x:-q.y,y:q.x,w:q.h,h:q.w};q.x+=p.x;q.y+=p.y;return q}
-const outs=p=>p.out[0]?[shp(p,p.out[0],p.out[1],0,0,0,p.out[2])]:[];
+/* rot turns the whole part. turn is extra rotation of the body behind the panel only, for parts in a round hole: a part in a cutout can't turn apart from its hole.
+ LEVER: kinds whose front follows turn, because the real part does: a toggle throws sideways. Knob pointers always point up, however the pot is turned. */
+const LEVER=['tog'];
+const turns=p=>p.hole[0]>0&&!p.hole[1];
+const brot=p=>(p.rot+(turns(p)?p.turn:0))%4,frot=p=>LEVER.includes(p.k)?brot(p):p.rot;
+function shp(p,w,h,x,y,z0,z1,rot=p.rot){let q={c:!h,x,y,w,h:h||w,z0,z1};
+ for(let i=0;i<rot;i++)q={...q,x:-q.y,y:q.x,w:q.h,h:q.w};q.x+=p.x;q.y+=p.y;return q}
+const outs=p=>p.out[0]?[shp(p,p.out[0],p.out[1],0,0,0,p.out[2],frot(p))]:[];
 function ins(p){const[b,bh,d]=p.body,[l,r]=p.lug,a=[];if(!b)return a;
- a.push(shp(p,b,bh,0,0,0,d+(l==='back'?r:0)));if(l==='side'&&r)a.push(shp(p,b*.62,r,0,r/2,0,d));return a}
+ a.push(shp(p,b,bh,0,0,0,d+(l==='back'?r:0),brot(p)));if(l==='side'&&r)a.push(shp(p,b*.62,r,0,r/2,0,d,brot(p)));return a}
 function gap(a,b){const dx=Math.abs(a.x-b.x),dy=Math.abs(a.y-b.y);
  if(a.c&&b.c)return Math.hypot(dx,dy)-(a.w+b.w)/2;
  if(!a.c&&!b.c){const x=dx-(a.w+b.w)/2,y=dy-(a.h+b.h)/2;return x<0&&y<0?Math.max(x,y):Math.hypot(Math.max(x,0),Math.max(y,0))}
@@ -137,6 +151,8 @@ function gap(a,b){const dx=Math.abs(a.x-b.x),dy=Math.abs(a.y-b.y);
 const zhit=(a,b)=>a.z0<b.z1&&b.z0<a.z1;
 function mg(A,B,z){let m=1e9;for(const a of A)for(const b of B)if(!z||zhit(a,b))m=Math.min(m,gap(a,b));return m}
 const clear=(p,q)=>mg(outs(p),outs(q))>=S.r.fg-1e-6&&mg(ins(p),ins(q),1)>=S.r.wg-1e-6;
+const hand=(p,q)=>CTRL.includes(p.k)&&CTRL.includes(q.k);
+const roomy=(p,q)=>clear(p,q)&&(!hand(p,q)||mg(outs(p),outs(q))>=S.r.cf-1e-6);
 /* chassis space: X left-right seen from the front, V down from the top, Z back from the front */
 function box(p,s,o){const X=p.sf==='rear'?[-s.x-s.w/2,-s.x+s.w/2]:[s.x-s.w/2,s.x+s.w/2],Y=[s.y-s.h/2,s.y+s.h/2],{D,V0}=C;
  if(p.sf==='top')return{X,Z:[-Y[1],-Y[0]],V:o?[V0-s.z1,V0]:[V0+s.z0,V0+s.z1]};
@@ -149,15 +165,15 @@ function chassis(){const m=S.r.mg;C={D:0,V0:0};let x0=1e9,x1=-1e9,v0=1e9,v1=-1e9
  for(let i=0;i<F.length;i+=2)for(let j=0;j<R.length;j+=2){const a=F[i],b=R[j],g=S.r.wg;
   if(a.X[0]-g<b.X[1]&&b.X[0]-g<a.X[1]&&a.V[0]-g<b.V[1]&&b.V[0]-g<a.V[1])d=Math.max(d,F[i+1]+R[j+1]+g)}
  const any=S.parts.length;if(!any){x0=-100+m;x1=100-m}if(v0>v1){v0=m;v1=Math.max(hd,any?0:60)-m}
- const top=S.lock.h?S.o.v:v0-m;for(const[a,z]of K)for(let j=0;j<R.length;j+=2){const b=R[j],g=S.r.wg;if(a.X[0]-g<b.X[1]&&b.X[0]-g<a.X[1]&&b.V[0]-g<top+z)d=Math.max(d,a.Z[1]+R[j+1]+g)}
- const N={w:x1-x0+2*m,h:Math.max(v1-v0+2*m,hd),d},L=S.lock;
- C={any,N,W:L.w||N.w,H:L.h||N.h,D:L.d||N.d,X0:L.w?S.o.x:x0-m,V0:L.h?S.o.v:v0-m}}
+ const e=S.pad,top=S.lock.h?S.o.v:v0-m-e.t;for(const[a,z]of K)for(let j=0;j<R.length;j+=2){const b=R[j],g=S.r.wg;if(a.X[0]-g<b.X[1]&&b.X[0]-g<a.X[1]&&b.V[0]-g<top+z)d=Math.max(d,a.Z[1]+R[j+1]+g)}
+ const L=S.lock,N={w:x1-x0+2*m+(L.w?0:e.l+e.r),h:Math.max(v1-v0+2*m,hd)+(L.h?0:e.t+e.b),d:d+(L.d?0:e.k)};
+ C={any,N,W:L.w||N.w,H:L.h||N.h,D:L.d||N.d,X0:L.w?S.o.x:x0-m-e.l,V0:L.h?S.o.v:v0-m-e.t}}
 const nm=p=>p.lab||p.n;
-function check(){ISS=[];const P=S.parts,{fg,wg,mg:m}=S.r,add=(t,a,s,g)=>ISS.push({t,a,s,g});
+function check(){ISS=[];const P=S.parts,{fg,cf,wg,mg:m}=S.r,add=(t,a,s,g)=>ISS.push({t,a,s,g});
  const f=v=>fmt(Math.max(0,v));
  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const p=P[i],q=P[j],a=[p.id,q.id],w=nm(p)+' and '+nm(q);
   if(p.sf===q.sf){const o=mg(outs(p),outs(q)),n=mg(ins(p),ins(q),1);
-   if(o<-.01)add('hit',a,w+' overlap on the outside',o);else if(o<fg-.01)add('tight',a,`${w}: ${f(o)} apart outside, want ${fmt(fg)}`,o);
+   if(o<-.01)add('hit',a,w+' overlap on the outside',o);else if(o<fg-.01)add('tight',a,`${w}: ${f(o)} apart outside, want ${fmt(fg)}`,o);else if(hand(p,q)&&o<cf-.01)add('use',a,`${w}: ${f(o)} apart, comfortable is ${fmt(cf)}`,o);
    if(n<-.01)add('hit',a,w+' collide behind the panel',n);else if(n<wg-.01)add('tight',a,`${w}: ${f(n)} between bodies or lugs, want ${fmt(wg)}`,n)}
   else{let g=1e9;for(const s of ins(p))for(const t of ins(q)){const A=box(p,s),B=box(q,t),e=['X','V','Z'].map(k=>Math.max(A[k][0]-B[k][1],B[k][0]-A[k][1]));
     g=Math.min(g,Math.max(...e)<0?Math.max(...e):Math.hypot(...e.map(v=>Math.max(v,0))))}
@@ -171,6 +187,26 @@ function check(){ISS=[];const P=S.parts,{fg,wg,mg:m}=S.r,add=(t,a,s,g)=>ISS.push
  ISS.sort((a,b)=>(a.t<b.t?-1:a.t>b.t?1:a.g-b.g))}
 
 const U=()=>S.unit==='in'?25.4:1,val=v=>+(v/U()).toFixed(S.unit==='in'?3:1),fmt=v=>S.unit==='in'?(v/25.4).toFixed(2)+'"':(+v.toFixed(1))+' mm';
+
+/* GROUPS. A part's g lists the groups it sits in, outermost first. S.gn holds group names. inG is the group being edited inside, as the same kind of list.
+ A unit is what one click selects at the current level: a loose part, or a whole group. */
+const within=p=>inG.every((g,i)=>p.g[i]===g);
+const ukey=p=>within(p)&&p.g.length>inG.length?'g'+p.g[inG.length]:'p'+p.id;
+const mates=p=>{const k=ukey(p);return S.parts.filter(q=>ukey(q)===k)};
+function units(L){const M=new Map;for(const p of L){const k=ukey(p);M.has(k)?M.get(k).L.push(p):M.set(k,{g:k[0]==='g'?p.g[inG.length]:0,L:[p]})}return[...M.values()]}
+const pick=L=>{sel=new Set(L.flatMap(mates).map(p=>p.id))};
+const mv=(u,x,y=0)=>u.L.forEach(p=>{p.x=+(p.x+x).toFixed(3);p.y=+(p.y+y).toFixed(3)});
+const xs=u=>{const a=u.L.map(p=>p.x);return[Math.min(...a),Math.max(...a)]};
+/* Main row of a unit: the height most of its parts share. Rows line up on this, so an offset switch does not drag the pots off. */
+function rowY(u){const n=new Map;for(const p of u.L){const k=+p.y.toFixed(1);n.set(k,(n.get(k)||0)+1)}const y=[...n].sort((a,b)=>b[1]-a[1])[0][0];return u.L.find(p=>+p.y.toFixed(1)===y).y}
+function bb(L){const q=L.flatMap(p=>[...outs(p),...ins(p)]);return[Math.min(...q.map(s=>s.x-s.w/2)),Math.min(...q.map(s=>s.y-s.h/2)),Math.max(...q.map(s=>s.x+s.w/2)),Math.max(...q.map(s=>s.y+s.h/2))]}
+/* Drop groups left with a single member, and names nothing uses. */
+function tidy(){for(let on=1;on;){on=0;for(const id of new Set(S.parts.flatMap(p=>p.g))){if(inG.includes(id))continue;const L=S.parts.filter(p=>p.g.includes(id));
+  if(new Set(L.map(p=>p.g[p.g.indexOf(id)+1]??'p'+p.id)).size<2){L.forEach(p=>p.g=p.g.filter(g=>g!==id));on=1}}}
+ const use=new Set(S.parts.flatMap(p=>p.g));S.gn=Object.fromEntries(Object.entries(S.gn).filter(([k])=>use.has(+k)))}
+const leave=()=>{while(inG.length&&!S.parts.some(within))inG=inG.slice(0,-1)};
+/* Step out one level, leaving the group just edited selected. */
+function out(){const L=S.parts.filter(within);inG=inG.slice(0,-1);tidy();pick(L);commit()}
 
 /* DRAWING, in part-local mm */
 const ci=(x,y,r,f,s='none',w=.4)=>`<circle cx="${x}" cy="${y}" r="${Math.max(0,r)}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
@@ -195,66 +231,125 @@ function back(p){const[w,h,d]=p.body,l=p.lug;if(!w)return'';const G='#d9a441',o=
  if(p.k==='board')return an(p.body,'#b98d55',o)+[...Array(9)].map((_,i)=>ci((i-4)*w/9.5,-h*.38,.9,G)+ci((i-4)*w/9.5,h*.38,.9,G)).join('');
  s=an(p.body,p.k==='jack'?'#50565b':'#8a9095',o);if(p.k!=='block')s+=[-1,0,1].map(x=>lug(x*w*.27,0,Math.min(3,w*.14),Math.min(5,(h||w)*.25))).join('');return s}
 const scr=p=>p.scr?ci(-p.scr/2,0,1.65,'#222')+ci(p.scr/2,0,1.65,'#222'):'';
-const stat=id=>{let r='';for(const i of ISS)if(i.a.includes(id)){if(i.t==='hit')return'hit';r='tight'}return r};
+const stat=id=>{let r='';for(const i of ISS)if(i.a.includes(id)){if(i.t==='hit')return'hit';if(i.t==='tight')r='tight'}return r};
+const crowded=id=>ISS.some(i=>i.t==='use'&&i.a.includes(id));
 function rect(sf){return sf==='front'?[C.X0,C.V0,C.W,C.H]:sf==='rear'?[-C.X0-C.W,C.V0,C.W,C.H]:[C.X0,-C.D,C.W,C.D]}
 function draw(inside){const m=inside?-1:1,el=$(inside?'v2':'v1'),R=rect(tab),P=S.parts.filter(p=>p.sf===tab);
- if(!frz){let a=R[0],b=R[1],c=R[0]+R[2],d=R[1]+R[3];for(const p of P)for(const s of[...outs(p),...ins(p)]){a=Math.min(a,s.x-s.w/2);c=Math.max(c,s.x+s.w/2);b=Math.min(b,s.y-s.h/2);d=Math.max(d,s.y+s.h/2)}
-  const pad=Math.max(12,(c-a)*.035);a-=pad;c+=pad;b-=pad*1.4;d+=pad;const w=Math.max(c-a,200),mh=w*.2,h=Math.max(d-b,mh);draw.vb=[(a+c)/2-w/2,(b+d)/2-h/2,w,h]}
+ if(!frz||edge){let a=R[0],b=R[1],c=R[0]+R[2],d=R[1]+R[3];for(const p of P)for(const s of[...outs(p),...ins(p)]){a=Math.min(a,s.x-s.w/2);c=Math.max(c,s.x+s.w/2);b=Math.min(b,s.y-s.h/2);d=Math.max(d,s.y+s.h/2)}
+  const pad=Math.max(12,(c-a)*.035);a-=pad;c+=pad;b-=pad*(P.some(p=>p.up&&p.lab)?2:1.4);d+=pad;const w=Math.max(c-a,200),mh=w*.2,h=Math.max(d-b,mh);draw.vb=[(a+c)/2-w/2,(b+d)/2-h/2,w,h];
+  if(edge){const[p,q,u,v]=edge.vb,[x,y]=draw.vb,X=Math.min(p,x),Y=Math.min(q,y);draw.vb=[X,Y,Math.max(p+u,x+w)-X,Math.max(q+v,y+h)-Y]}}
  const[vx,vy,vw,vh]=draw.vb,px=vw/Math.max(280,(el.clientWidth||700)*zoom),fs=13*px;let s='';
  const X=m<0?-R[0]-R[2]:R[0],V=m<0?-vx-vw:vx;
  s+=`<defs><pattern id="ht" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V3" stroke="#0b4f9e" stroke-width=".7" opacity=".55"/></pattern></defs><rect class="${inside?'alu':'pan'}" x="${X}" y="${R[1]}" width="${R[2]}" height="${R[3]}" rx="1.5"/>`;
+ /* chassis edges: drag strips under the parts, each with a grip. The front edge of the top panel is the origin, so it stays put. */
+ if(C.any)for(const k of tab==='top'?'lrk':'lrtb'){const side=k==='l'||k==='r',sg=m*(tab==='rear'?-1:1),x=sg*(k==='l'?C.X0:C.X0+C.W),y=k==='b'?R[1]+R[3]:R[1],cx=side?x:X+R[2]/2,cy=side?R[1]+R[3]/2:y,on=edge?.k===k;
+  s+=`<g class="e" data-e="${k}" style="cursor:${side?'ew':'ns'}-resize"><title>Drag to add padding. Shift moves both sides. Double-click resets.</title><path d="${side?`M${x} ${R[1]}v${R[3]}`:`M${X} ${y}h${R[2]}`}" stroke="${on?'#3f97ff':'transparent'}" stroke-width="${BTN*1.6*px}"${on?' opacity=".5"':''}/>${re(...(side?[4,26]:[26,4]).map(v=>v*px),'#3f97ff','#fff',2*px,cx,cy,px)}</g>`}
  const gz=q=>q.c?`<circle cx="${m*q.x}" cy="${q.y}" r="${q.w/2}"`:`<rect x="${m*q.x-q.w/2}" y="${q.y-q.h/2}" width="${q.w}" height="${q.h}"`;
  const order=[...P].sort((a,b)=>(a.k==='board'?-1:0)-(b.k==='board'?-1:0));
- for(const p of order){const st=stat(p.id),on=sel.has(p.id),col=on?'#3f97ff':st==='hit'?'#ff4452':st==='tight'?'#f0a92e':'';
-  s+=`<g class="p" data-id="${p.id}">`;
+ for(const p of order){const st=stat(p.id),on=sel.has(p.id)&&ukey(p)[0]==='g',col=on?'#3f97ff':st==='hit'?'#ff4452':st==='tight'?'#f0a92e':'';
+  s+=`<g class="p" data-id="${p.id}"${within(p)?'':' opacity=".35"'}>`;
   if(inside)for(const q of ins(p)){const g=S.r.wg/2;s+=gz({...q,w:q.w+2*g,h:q.h+2*g})+` fill="url(#ht)"/>`}
-  s+=`<g transform="translate(${m*p.x} ${p.y}) scale(${m} 1) rotate(${p.rot*90})">${inside?back(p):(p.k==='iec'||p.k==='sock'?scr(p):'')+face(p)}</g>`;
+  s+=`<g transform="translate(${m*p.x} ${p.y}) scale(${m} 1) rotate(${(inside?brot(p):knobby(p)?0:frot(p))*90})">${inside?back(p):(p.k==='iec'||p.k==='sock'?`<g transform="rotate(${(brot(p)-frot(p))*90})">${scr(p)}</g>`:'')+face(p)}</g>`;
   if(!inside)for(const q of ins(p))s+=gz(q)+` fill="#fff" fill-opacity=".03" stroke="#aeb6bc" stroke-width="${px}" stroke-dasharray="${4*px} ${3*px}"/>`;
+  if(!inside&&crowded(p.id))for(const q of outs(p))s+=gz({...q,w:q.w+S.r.cf,h:q.h+S.r.cf})+` rx="${S.r.cf/2}" fill="none" stroke="#b79cff" stroke-width="${1.5*px}" pointer-events="none"/>`;
   if(col)for(const q of inside?ins(p):(outs(p).length?outs(p):ins(p)))s+=gz(q)+` fill="${st&&!on?col:'none'}" fill-opacity=".25" stroke="${col}" stroke-width="${2.2*px}"/>`;
   s+='</g>'}
- for(const p of P){const all=inside?ins(p):[...outs(p),...ins(p)];const y=Math.max(...all.map(q=>q.y+q.h/2),p.y);
-  if(p.lab)s+=`<text x="${m*p.x}" y="${y+fs}" text-anchor="middle" font-size="${fs}" fill="${inside?'#17191b':'#f3f3f0'}" pointer-events="none">${esc(p.lab)}</text>`}
- if(!inside){const Q=P.filter(p=>p.k!=='board').sort((a,b)=>a.x-b.x);for(let i=1;i<Q.length;i++){const a=Q[i-1],b=Q[i],d=b.x-a.x;if(Math.abs(a.y-b.y)>8||d<2)continue;const y=R[1]-5*px;
-  s+=`<path d="M${a.x} ${y-4*px}v${8*px}M${b.x} ${y-4*px}v${8*px}M${a.x} ${y}H${b.x}" stroke="currentColor" stroke-width="${px}" fill="none"/>`;
-  if(d/px>30)s+=`<text x="${(a.x+b.x)/2}" y="${y-4*px}" text-anchor="middle" font-size="${fs}" fill="currentColor">${val(d)}</text>`}}
+ let dy=R[1];
+ for(const p of P){const all=inside?ins(p):[...outs(p),...ins(p)],y=p.up?Math.min(...all.map(q=>q.y-q.h/2),p.y)-fs*.35:Math.max(...all.map(q=>q.y+q.h/2),p.y)+fs;
+  const t=[p.lab,p.ok?'✓':''].filter(Boolean).join(' ');if(t){dy=Math.min(dy,y-fs*.8);s+=`<text x="${m*p.x}" y="${y}" text-anchor="middle" font-size="${fs}" fill="${inside?'#17191b':'#f3f3f0'}" stroke="${inside?'#b9bdc0':'#24272a'}" stroke-width="${3*px}" stroke-linejoin="round" paint-order="stroke" pointer-events="none"${within(p)?'':' opacity=".35"'}>${esc(t)}</text>`}}
+ /* centre spacing along each row, longest row first; a row that would print over another is skipped */
+ if(!inside){const rows=[],used=[],y=dy-5*px;for(const p of P.filter(p=>p.k!=='board').sort((a,b)=>a.x-b.x)){const w=rows.find(w=>Math.abs(w[w.length-1].y-p.y)<=8);w?w.push(p):rows.push([p])}
+  for(const w of rows.sort((a,b)=>b.length-a.length))for(let i=1;i<w.length;i++){const a=w[i-1].x,b=w[i].x;if(b-a<2||used.some(u=>a<u[1]-.01&&u[0]<b-.01))continue;used.push([a,b]);
+   s+=`<path d="M${a} ${y-4*px}v${8*px}M${b} ${y-4*px}v${8*px}M${a} ${y}H${b}" stroke="currentColor" stroke-width="${px}" fill="none" pointer-events="none"/>`;
+   if((b-a)/px>30)s+=`<text x="${(a+b)/2}" y="${y-4*px}" text-anchor="middle" font-size="${fs}" fill="currentColor" pointer-events="none">${val(b-a)}</text>`}}
+ /* highlight: one frame per selected unit, with a delete button when only one is selected; a dashed frame round the group being edited */
+ const frame=(L,name,del)=>{let[a,b,c,d]=bb(L);if(m<0)[a,c]=[-c,-a];const e=5*px,has=u=>L.some(p=>(p.lab||p.ok)&&p.up===u);a-=e;c+=e;b-=e+(has(true)?fs*1.2:0);d+=e+(has(false)?fs*1.2:0);
+  s+=`<rect x="${a}" y="${b}" width="${c-a}" height="${d-b}" rx="${3*px}" fill="none" stroke="#3f97ff" stroke-width="${(del?1.6:1)*px}" ${del?'':`stroke-dasharray="${7*px} ${4*px}"`} pointer-events="none"/>`;
+  if(name)s+=`<text x="${a+2*px}" y="${d+fs}" font-size="${fs}" fill="#8fc3ff" stroke="#17191b" stroke-width="${3*px}" stroke-linejoin="round" paint-order="stroke" pointer-events="none">${esc(name)}</text>`;
+  if(del>1){const r=BTN*px,k=r*.38;s+=`<g class="x" data-x="${L[0].id}" transform="translate(${c+r*.4} ${b-r*.4})"><title>Delete ${esc(name||nm(L[0]))}</title><circle r="${r*1.35}" fill="transparent"/><circle r="${r}" fill="#17191b" stroke="#fff" stroke-width="${1.4*px}"/><path d="M${-k} ${-k}L${k} ${k}M${-k} ${k}L${k} ${-k}" stroke="#fff" stroke-width="${1.8*px}" stroke-linecap="round" pointer-events="none"/></g>`}};
+ if(inG.length){const L=P.filter(within);if(L.length)frame(L,S.gn[inG[inG.length-1]],0)}
+ if(edge){const k=edge.k,t=edge.k==='l'||k==='r'?'Width '+fmt(C.W):k==='k'?'Depth '+fmt(C.D):'Height '+fmt(C.H),[x,y]=[X+R[2]/2,R[1]+R[3]/2];s+=`<text x="${x}" y="${y}" text-anchor="middle" font-size="${fs*1.5}" fill="#fff" stroke="#17191b" stroke-width="${4*px}" paint-order="stroke" pointer-events="none">${t}</text>`}
+ if(!drag&&!edge){const U=units(P.filter(p=>sel.has(p.id)));for(const u of U)frame(u.L,u.g?S.gn[u.g]:'',U.length>1?1:2)}
  if(guide)s+=guide.map(g=>g[0]==='x'?`<path d="M${m*g[1]} ${vy}V${vy+vh}" stroke="#3f97ff" stroke-width="${px}"/>`:`<path d="M${V} ${g[1]}H${V+vw}" stroke="#3f97ff" stroke-width="${px}"/>`).join('');
  if(mq&&mq.in===inside){const x=Math.min(mq.a,mq.c),y=Math.min(mq.b,mq.d);s+=`<rect x="${x}" y="${y}" width="${Math.abs(mq.c-mq.a)}" height="${Math.abs(mq.d-mq.b)}" fill="#3f97ff22" stroke="#3f97ff" stroke-width="${px}"/>`}
  let g=el.firstElementChild;if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','svg');g.setAttribute('role','img');g.setAttribute('aria-label',inside?'Panel from the wiring side':'Panel from outside');el.append(g);wire(g,inside)}
  g.setAttribute('viewBox',`${V} ${vy} ${vw} ${vh}`);g.style.width=zoom*100+'%';g.innerHTML=s}
 
-let mq=null;
+let mq=null,edge=null,drag=0,tap=null;const BTN=matchMedia('(pointer:coarse)').matches?13:9;
 function wire(g,inside){const m=inside?-1:1;const pt=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(g.getScreenCTM().inverse());return[q.x,q.y]};let d=null;
- g.addEventListener('pointerdown',e=>{if(e.button)return;const t=e.target.closest('[data-id]'),[x,y]=pt(e);try{g.setPointerCapture(e.pointerId)}catch{}document.activeElement?.blur?.();
-  if(t){const id=+t.dataset.id;if(e.shiftKey||e.metaKey||e.ctrlKey){sel.has(id)?sel.delete(id):sel.add(id)}else if(!sel.has(id))sel=new Set([id]);
-   d={x,y,id,from:S.parts.filter(p=>sel.has(p.id)).map(p=>[p,p.x,p.y]),mv:0}}else{if(!e.shiftKey)sel.clear();mq={a:x,b:y,c:x,d:y,in:inside}}frz=1;ui()});
- g.addEventListener('pointermove',e=>{if(!d&&!mq)return;const[x,y]=pt(e);if(mq){mq.c=x;mq.d=y;draw(inside);return}
-  if(!d.mv&&Math.hypot(x-d.x,y-d.y)<.8)return;d.mv=1;const l=d.from.find(f=>f[0].id===d.id);if(!l)return;const gr=S.r.gr,sn=v=>+(Math.round(v/gr)*gr).toFixed(3);
-  let nx=sn(l[1]+m*(x-d.x)),ny=sn(l[2]+y-d.y);guide=[];
-  for(const o of S.parts)if(o.sf===tab&&!sel.has(o.id)){if(Math.abs(o.y-ny)<2){ny=o.y;guide=guide.filter(v=>v[0]!=='y').concat([['y',ny]])}if(Math.abs(o.x-nx)<1.5&&Math.abs(o.y-ny)>5){nx=o.x;guide=guide.filter(v=>v[0]!=='x').concat([['x',nx]])}}
-  for(const f of d.from){f[0].x=f[1]+nx-l[1];f[0].y=f[2]+ny-l[2]}calc();flat();dims()});
- const up=()=>{if(mq){const a=Math.min(m*mq.a,m*mq.c),b=Math.max(m*mq.a,m*mq.c),c=Math.min(mq.b,mq.d),e=Math.max(mq.b,mq.d);for(const p of S.parts)if(p.sf===tab&&p.x>=a&&p.x<=b&&p.y>=c&&p.y<=e)sel.add(p.id);mq=null}
-  const mv=d?.mv;d=null;guide=null;frz=null;mv?commit():ui()};
+ g.addEventListener('click',e=>{const x=e.target.closest('[data-x]'),p=x&&S.parts.find(p=>p.id===+x.dataset.x);if(p){remove(mates(p));commit()}});
+ g.addEventListener('pointerdown',e=>{if(e.button)return;wiring=inside;document.activeElement?.blur?.();if(e.target.closest('[data-x]'))return;
+  const h=e.target.closest('[data-e]');if(h){const k=h.dataset.e,now=performance.now();try{g.setPointerCapture(e.pointerId)}catch{}
+   if(tap&&tap.k==='e'+k&&now-tap.t<400){tap=null;S.pad[k]=0;commit();return}
+   tap={k:'e'+k,t:now};edge={k,cx:e.clientX,cy:e.clientY,sc:g.getScreenCTM().a,vb:draw.vb,pad:{...S.pad},lock:{...S.lock},o:{...S.o},sg:m*(tab==='rear'?-1:1),mv:0};frz=1;return}
+  const t=e.target.closest('[data-id]'),[x,y]=pt(e),add=e.shiftKey||e.metaKey||e.ctrlKey;try{g.setPointerCapture(e.pointerId)}catch{}
+  const p=t&&S.parts.find(p=>p.id===+t.dataset.id);
+  if(p){const now=performance.now();if(!within(p)){inG=[];sel.clear()}
+   if(!add&&tap&&tap.k===ukey(p)&&now-tap.t<400&&ukey(p)[0]==='g'){inG=p.g.slice(0,inG.length+1);pick([p]);tap=null}
+   else{tap={k:ukey(p),t:now};if(add){const on=sel.has(p.id);mates(p).forEach(q=>on?sel.delete(q.id):sel.add(q.id))}else if(!sel.has(p.id))pick([p])}
+   d={x,y,cx:e.clientX,cy:e.clientY,id:p.id,from:S.parts.filter(p=>sel.has(p.id)).map(p=>[p,p.x,p.y]),mv:0}}
+  else{tap=null;if(!add)sel.clear();mq={a:x,b:y,c:x,d:y,in:inside,cx:e.clientX,cy:e.clientY,add,mv:0}}frz=1;ui()});
+ g.addEventListener('pointermove',e=>{if(edge&&!mq&&!d){pull(e);return}const o=d||mq;if(!o)return;if(!o.mv&&Math.hypot(e.clientX-o.cx,e.clientY-o.cy)<4)return;o.mv=1;const[x,y]=pt(e);if(mq){mq.c=x;mq.d=y;draw(inside);return}
+  drag=1;tap=null;const l=d.from.find(f=>f[0].id===d.id);if(!l)return;const gr=S.r.gr,sn=v=>+(Math.round(v/gr)*gr).toFixed(3);
+  let dx=sn(l[1]+m*(x-d.x))-l[1],dy=sn(l[2]+y-d.y)-l[2],bx=null,by=null;guide=[];
+  /* any moving part can line up with any part that stays put; the nearest match wins */
+  const O=S.parts.filter(o=>o.sf===tab&&!sel.has(o.id));
+  for(const[,,fy]of d.from)for(const o of O){const v=o.y-fy-dy;if(Math.abs(v)<2&&(!by||Math.abs(v)<Math.abs(by[0])))by=[v,o.y]}
+  if(by){dy+=by[0];guide.push(['y',by[1]])}
+  for(const[,fx,fy]of d.from)for(const o of O){const v=o.x-fx-dx;if(Math.abs(v)<1.5&&Math.abs(o.y-fy-dy)>5&&(!bx||Math.abs(v)<Math.abs(bx[0])))bx=[v,o.x]}
+  if(bx){dx+=bx[0];guide.push(['x',bx[1]])}
+  for(const f of d.from){f[0].x=+(f[1]+dx).toFixed(3);f[0].y=+(f[2]+dy).toFixed(3)}calc();flat();dims()});
+ const up=()=>{if(!edge&&!mq&&!d)return;drag=0;if(edge){const moved=edge.mv;edge=null;frz=null;moved?commit():ui();return}if(mq){if(!mq.mv&&!mq.add)inG=[];const a=Math.min(m*mq.a,m*mq.c),b=Math.max(m*mq.a,m*mq.c),c=Math.min(mq.b,mq.d),e=Math.max(mq.b,mq.d);if(mq.mv)for(const p of S.parts)if(p.sf===tab&&within(p)&&p.x>=a&&p.x<=b&&p.y>=c&&p.y<=e)mates(p).forEach(q=>sel.add(q.id));mq=null}
+  const moved=d?.mv;d=null;guide=null;frz=null;if(moved)commit();else{tidy();ui()}};
  g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up)}
+
+/* Drag a chassis edge: adds padding on that side (Shift: both sides). A fixed dimension is resized instead. */
+function pull(e){const E=edge,k=E.k,side=k==='l'||k==='r',a=side?'w':k==='k'?'d':'h',px=side?(e.clientX-E.cx)*E.sg*(k==='l'?-1:1):(e.clientY-E.cy)*(k==='b'?1:-1);
+ if(!E.mv&&Math.abs(px)<4)return;E.mv=1;tap=null;const gr=S.r.gr,two=e.shiftKey&&k!=='k',sn=v=>+(Math.round(v/gr)*gr).toFixed(3);let v=sn(px/E.sc);
+ S.pad={...E.pad};S.lock={...E.lock};S.o={...E.o};
+ if(E.lock[a]){v=Math.max(v,(10-E.lock[a])/(two?2:1));S.lock[a]=E.lock[a]+v*(two?2:1);if(k==='l'||(two&&side))S.o.x-=v;if(k==='t'||(two&&!side))S.o.v-=v}
+ else for(const q of two?(side?'lr':'tb'):k)S.pad[q]=Math.max(0,+(E.pad[q]+v).toFixed(3));
+ calc();flat();dims()}
 
 /* ACTIONS */
 const snap=()=>JSON.stringify(S);
 function store(){try{localStorage.setItem(KEY,snap())}catch{}}
-function commit(){const s=snap();if(s!==last){if(last)hist.push(last);if(hist.length>150)hist.shift();fut=[];last=s;store()}ui()}
-function go(a,b){if(!a.length)return;b.push(last);last=a.pop();S=JSON.parse(last);sel=new Set([...sel].filter(i=>S.parts.some(p=>p.id===i)));store();ui()}
-function add(t,lab='',at){const p={...cp(t),id:S.id++,sf:tab==='3d'?'front':tab,x:0,y:0,rot:0,lab};if(tab==='3d')tab='front';
- const O=S.parts.filter(q=>q.sf===p.sf),ref=O.find(q=>sel.has(q.id))||O[O.length-1];
- if(ref){p.x=ref.x;p.y=ref.y;if(p.k!=='board')for(let i=0;i<3000&&!O.every(q=>q.k==='board'||clear(p,q));i++)p.x+=1}
+function commit(){leave();tidy();const s=snap();if(s!==last){if(last)hist.push(last);if(hist.length>150)hist.shift();fut=[];last=s;store()}ui()}
+function go(a,b){if(!a.length)return;b.push(last);last=a.pop();S=JSON.parse(last);leave();pick(picked());store();ui()}
+function add(t,lab='',at){const p={...cp(t),id:S.id++,sf:tab==='3d'?'front':tab,x:0,y:0,rot:0,lab,up:false,turn:0,g:[]};if(tab==='3d')tab='front';
+ const O=S.parts.filter(q=>q.sf===p.sf),ref=O.find(q=>sel.has(q.id))||(inG.length&&O.findLast(within))||O[O.length-1];
+ if(ref&&within(ref))p.g=[...inG];
+ if(ref){p.x=ref.x;p.y=ref.y;p.up=ref.up;if(p.k!=='board')for(let i=0;i<3000&&!O.every(q=>q.k==='board'||roomy(p,q));i++)p.x+=1}
  if(p.sf==='top'){const low=Math.max(...[...outs(p),...ins(p)].map(s=>s.y+s.h/2));if(low>-S.r.mg)p.y-=Math.ceil(low+S.r.mg)}
  S.parts.push(p);sel=new Set([p.id]);return p}
 const picked=()=>S.parts.filter(p=>sel.has(p.id));
-function pack(L){L.sort((a,b)=>a.x-b.x);L.forEach((p,i)=>{if(!i)return;p.x=L[i-1].x;for(let k=0;k<6000&&!L.slice(0,i).every(q=>clear(p,q));k++)p.x+=.5})}
+const remove=L=>{S.parts=S.parts.filter(p=>!L.includes(p));L.forEach(p=>sel.delete(p.id))};
+/* Units pack left to right: each starts past the previous one, then moves right until everything fits. */
+function pack(U,fits){U.sort((a,b)=>xs(a)[0]-xs(b)[0]);U.forEach((u,i)=>{if(!i)return;const done=U.slice(0,i).flatMap(v=>v.L);mv(u,xs(U[i-1])[1]-xs(u)[0]);for(let k=0;k<6000&&!u.L.every(p=>done.every(q=>fits(p,q)));k++)mv(u,.5)})}
+const groupable=()=>units(picked()).length>1&&new Set(picked().map(p=>p.sf)).size===1;
+/* Swap keeps id, panel, position, rotation and label. A knob choice also survives between pots and rotaries. */
+const knobby=p=>p.k==='pot'||p.k==='rot';
+function swap(p,t){const q=cp(t);if(knobby(p)&&knobby(q))q.out=[...p.out];Object.assign(p,q)}
 const act={
- rot(){picked().forEach(p=>p.rot=(p.rot+1)%4)},del(){S.parts=S.parts.filter(p=>!sel.has(p.id));sel.clear()},
- dup(){const L=picked().sort((a,b)=>a.x-b.x),n=[];for(const p of L){const q={...structuredClone(p),id:S.id++};for(let i=0;i<3000&&!S.parts.every(o=>o.sf!==q.sf||clear(q,o));i++)q.x+=1;S.parts.push(q);n.push(q.id)}sel=new Set(n)},
- row(){const L=picked(),y=L.reduce((a,p)=>a+p.y,0)/L.length;L.forEach(p=>p.y=Math.round(y))},
- even(){const L=picked().sort((a,b)=>a.x-b.x),a=L[0].x,d=(L[L.length-1].x-a)/(L.length-1);L.forEach((p,i)=>p.x=+(a+d*i).toFixed(2))},
- pack(){pack(picked())},
- my(){const p=picked()[0],q=cp(p);q.n=p.lab?p.lab:p.n+' (mine)';S.my=S.my.filter(m=>m.n!==q.n).concat(q);say('Saved as "'+q.n+'", alongside the built-in parts of its type.')}};
+ /* a loose part turns on the spot; a group turns as one piece */
+ rot(){for(const u of units(picked())){const[a,b]=xs(u),y=u.L.map(p=>p.y),cx=(a+b)/2,cy=(Math.min(...y)+Math.max(...y))/2;for(const p of u.L){const dx=p.x-cx,dy=p.y-cy;p.x=+(cx-dy).toFixed(3);p.y=+(cy+dx).toFixed(3);p.rot=(p.rot+1)%4}}},
+ /* clockwise as seen from the wiring side. Parts with nothing on the front, such as a board, just rotate. */
+ turn(){let n=0;for(const p of picked()){if(turns(p)){p.turn=(p.turn+3)%4;n++}else if(!p.out[0]){p.rot=(p.rot+3)%4;n++}}if(!n)say('This part fills a cutout in the panel, so its inside cannot turn on its own. Use Rotate.')},
+ del(){remove(picked())},
+ dup(){const n=[];for(const u of units(picked()).sort((a,b)=>xs(a)[0]-xs(b)[0])){const M=new Map,c={L:u.L.map(p=>({...structuredClone(p),id:S.id++,g:p.g.map((g,i)=>{if(i<inG.length)return g;if(!M.has(g)){M.set(g,S.id++);S.gn[M.get(g)]=S.gn[g]}return M.get(g)})}))},O=S.parts.filter(o=>o.sf===c.L[0].sf&&o.k!=='board');
+  mv(c,xs(u)[1]-xs(u)[0]);for(let i=0;i<3000&&!c.L.every(q=>O.every(o=>roomy(q,o)));i++)mv(c,1);S.parts.push(...c.L);n.push(...c.L)}pick(n)},
+ group(){if(!groupable())return say('Select two or more parts on one panel to group them.');const id=S.id++,used=Object.values(S.gn);let n=1;while(used.includes('Group '+n))n++;S.gn[id]='Group '+n;picked().forEach(p=>p.g.splice(inG.length,0,id))},
+ ungroup(){for(const u of units(picked()))if(u.g)u.L.forEach(p=>p.g.splice(inG.length,1))},
+ enter(){const p=picked()[0];if(p&&ukey(p)[0]==='g'){inG=p.g.slice(0,inG.length+1);sel.clear()}},
+ out,
+ row(){const U=units(picked()),y=Math.round(U.reduce((a,u)=>a+rowY(u),0)/U.length);U.forEach(u=>mv(u,0,y-rowY(u)))},
+ col(){const U=units(picked()),c=u=>(xs(u)[0]+xs(u)[1])/2,x=Math.round(U.reduce((a,u)=>a+c(u),0)/U.length);U.forEach(u=>mv(u,x-c(u)))},
+ /* loose parts: equal centre spacing. With a group involved: equal gaps between the outer edges. */
+ even(){const U=units(picked()).sort((a,b)=>xs(a)[0]-xs(b)[0]),n=U.length-1;if(n<1)return;
+  if(U.every(u=>!u.g)){const a=U[0].L[0].x,d=(U[n].L[0].x-a)/n;U.forEach((u,i)=>u.L[0].x=+(a+d*i).toFixed(2));return}
+  const B=U.map(u=>bb(u.L)),g=(B[n][2]-B[0][0]-B.reduce((s,b)=>s+b[2]-b[0],0))/n;let x=B[0][0];U.forEach((u,i)=>{mv(u,x-B[i][0]);x+=B[i][2]-B[i][0]+g})},
+ pack(){pack(units(picked()),clear)},packc(){pack(units(picked()),roomy)},
+ my(){const p=picked()[0],q=cp(p);if(LIB.some(t=>t.n===p.n))q.n=p.lab||p.n+' (mine)';S.my=S.my.filter(m=>m.n!==q.n).concat(q);say('Saved as "'+q.n+'", alongside the built-in parts of its type.')}};
 const say=t=>$('msg').textContent=t;
 
 /* PANELS */
@@ -263,16 +358,32 @@ function dims(){const D=[['w','Width','W'],['h','Height','H'],['d','Depth','D']]
  $('dims').innerHTML=D.map(([k,n,K])=>{const ov=S.lock[k]&&C.N[k]>S.lock[k]+.05;return`<label class="${ov?'over':''}">${n}${S.lock[k]?' (fixed)':''}<b>${C.any||S.lock[k]?(S.unit==='in'?(C[K]/25.4).toFixed(2)+'"':Math.ceil(C[K]-.01)+' mm'):'–'}</b><input id="lk-${k}" inputmode="decimal" placeholder="Auto" aria-label="Fix ${n.toLowerCase()}, blank for auto" value="${S.lock[k]?val(S.lock[k]):''}">${ov?`<span class="hit">needs ${fmt(C.N[k])}</span>`:''}</label>`}).join('');}
 function flat(){draw(false);draw(true)}
 const fld=(k,l,v,c='')=>`<label class="${c}">${l}<input id="f-${k}" data-f="${k}" inputmode="decimal" value="${v}"></label>`;
-function insp(){const L=picked(),el=$('insp');
- if(!L.length){el.innerHTML='<h2>Nothing selected</h2><p class="src">Click a part to edit it. Drag across several, or shift-click, to space them as a group. Arrow keys nudge.</p>';return}
- if(L.length>1){el.innerHTML=`<h2>${L.length} parts selected</h2><div class="row" style="margin-top:8px"><button data-a="pack">Pack to minimum</button><button data-a="even">Space evenly</button><button data-a="row">Align in a row</button><button data-a="rot">Rotate</button><button data-a="dup">Duplicate</button><button data-a="del">Delete</button></div><div class="f">${fld('pitch','Centre spacing','')}</div><p class="src">Pack closes the row to the tightest spacing your clearance rules allow.</p>`;return}
- const p=L[0],R=rect(p.sf),kn=p.k==='pot'||p.k==='rot',k=KN.findIndex(k=>Math.abs(k[1]-p.out[0])<.05);
- el.innerHTML=`<h2>${esc(p.n)}</h2><div class="f"><label class="w">Label<input id="f-lab" data-f="lab" value="${esc(p.lab)}" placeholder="Volume, Standby…"></label>
- ${fld('x','From left edge',val(p.x-R[0]))}${fld('y',p.sf==='top'?'From front edge':'From top edge',val(p.sf==='top'?-p.y:p.y-R[1]))}
+const ofKind=K=>[...LIB,...S.my].map((p,i)=>[p,i]).filter(([p])=>K.includes(p.k)||(K.includes('any')&&!KINDS.includes(p.k))).sort((a,b)=>(a[0].cu||0)-(b[0].cu||0));
+/* Swap and status fields, for one part or several. The part's own type is listed first, then its category. */
+function swapUI(L,sw=true){const k=L[0].k,G=Object.entries(TREE).flatMap(([n,v])=>Array.isArray(v)?[[n,v,v]]:Object.entries(v).map(([m,w])=>[m,w,Object.values(v).flat()]));
+ const rank=g=>g[1].includes(k)?0:g[2].includes(k)?1:2,one=L.every(p=>p.n===L[0].n),mix=L.some(p=>p.ok!==L[0].ok),mu=L.some(p=>p.up!==L[0].up);G.sort((a,b)=>rank(a)-rank(b));
+ return(sw?`<label class="w">Swap for<select id="f-sw" data-f="sw"><option value="">${one?esc(L[0].n):'Choose a part…'}</option>${G.map(([n,K])=>`<optgroup label="${esc(n)}">${ofKind(K).map(([p,i])=>`<option value="${i}">${esc(p.n)}</option>`).join('')}</optgroup>`).join('')}</select></label>`:'')+`<label>Label position<select id="f-up" data-f="up">${mu?'<option value="" selected>Mixed</option>':''}<option value="1" ${!mu&&L[0].up?'selected':''}>Above</option><option value="0" ${!mu&&!L[0].up?'selected':''}>Below</option></select></label>
+ <label>Status<select id="f-ok" data-f="ok">${mix?'<option value="" selected>Mixed</option>':''}<option value="0" ${!mix&&!L[0].ok?'selected':''}>Rough</option><option value="1" ${!mix&&L[0].ok?'selected':''}>Confirmed</option></select></label>`}
+/* What a part's position is measured from. from: a part id, -1 for panel edges, 0 for the default (nearest part in the same group, else panel edges). */
+const near=p=>S.parts.filter(q=>q!==p&&q.sf===p.sf&&q.k!=='board').sort((a,b)=>(inG.length?within(b)-within(a):0)||Math.abs(a.x-p.x)-Math.abs(b.x-p.x));
+const base=p=>{if(from<0)return null;const O=near(p);return O.find(q=>q.id===from)||(inG.length&&O[0]&&within(O[0])?O[0]:null)};
+const btns=(...B)=>`<div class="row" style="margin-top:8px">${B.map(([a,t])=>`<button data-a="${a}">${t}</button>`).join('')}</div>`;
+/* Label fields for the parts of a group, so a whole section can be named in one go. */
+const members=L=>[...L].sort((a,b)=>a.x-b.x).map(p=>`<div class="mem"><label>${esc(p.n)}<input id="l-${p.id}" data-l="${p.id}" value="${esc(p.lab)}" placeholder="Label"></label><button data-m="${p.id}">Edit</button></div>`).join('');
+function insp(){const L=picked(),tn=L.some(turns)?[['turn','Rotate inside only']]:[],el=$('insp'),U=units(L),deep=inG.length?`<h2>Inside ${esc(S.gn[inG[inG.length-1]])}</h2>${btns(['out','Done'])}<div style="height:14px"></div>`:'';
+ if(!L.length){el.innerHTML=deep+(deep?members(S.parts.filter(within))+'<p class="src">New parts join this group. Done, Esc or a click off the parts leaves it.</p>':'<h2>Nothing selected</h2><p class="src">Click a part to edit it. Drag across several, or shift-click, then group them with Ctrl+G or Cmd+G. Arrow keys nudge. R rotates: in the wiring view it turns the body in place, and the front shows a toggle lever turning with it.</p>');return}
+ if(U.length===1&&U[0].g){const u=U[0],R=rect(L[0].sf),t=L[0].sf==='top';el.innerHTML=deep+`<h2>Group of ${L.length}</h2><div class="f"><label class="w">Group name<input id="f-gn" data-f="gn" value="${esc(S.gn[u.g])}"></label>
+  ${fld('gx','First part from left',val(xs(u)[0]-R[0]))}${fld('gy',t?'Main row from front':'Main row from top',val(t?-rowY(u):rowY(u)-R[1]))}${swapUI(L,L.every(p=>p.k===L[0].k))}</div>
+  ${btns(['enter','Edit inside'],['ungroup','Ungroup'],['rot','Rotate'],...tn,['dup','Duplicate'],['del','Delete'])}<h2 style="margin-top:16px">Labels</h2>${members(L)}<p class="src">Double-click a part to edit it inside the group. The main row is the height most of its parts share.</p>`;return}
+ if(L.length>1){el.innerHTML=deep+`<h2>${U.length} ${U.some(u=>u.g)?'items':'parts'} selected</h2>${btns(...(groupable()?[['group','Group']]:[]),...(U.some(u=>u.g)?[['ungroup','Ungroup']]:[]),['row','Align in a row'],['col','Align in a column'],['even','Space evenly'],['packc','Pack to comfortable'],['pack','Pack to minimum'],['rot','Rotate'],...tn,['dup','Duplicate'],['del','Delete'])}<div class="f">${fld('pitch','Centre spacing','')}${swapUI(L)}</div><p class="src">Groups line up by their main row. Comfortable leaves finger room between knobs and switches. Minimum only checks that parts clear.</p>`;return}
+ const p=L[0],R=rect(p.sf),kn=knobby(p),k=KN.findIndex(k=>Math.abs(k[1]-p.out[0])<.05),O=near(p),b=base(p);
+ el.innerHTML=deep+`<h2>${esc(p.n)}</h2><div class="f"><label class="w">Label<input id="f-lab" data-f="lab" value="${esc(p.lab)}" placeholder="Volume, Standby…"></label>${swapUI(L)}
+ ${O.length?`<label class="w">Measure position from<select id="f-from" data-f="from"><option value="0">Panel edges</option>${O.map(q=>`<option value="${q.id}" ${q===b?'selected':''}>${esc(q.lab?q.lab+' ('+q.n+')':q.n)}, ${val(q.x-R[0])} from left</option>`).join('')}</select></label>`:''}
+ ${b?fld('x','Right of it (− left)',val(p.x-b.x))+fld('y','Above it (− below)',val(b.y-p.y)):fld('x','From left edge',val(p.x-R[0]))+fld('y',p.sf==='top'?'From front edge':'From top edge',val(p.sf==='top'?-p.y:p.y-R[1]))}
  <label class="w">Panel<select id="f-sf" data-f="sf">${Object.keys(SF).map(s=>`<option value="${s}" ${s===p.sf?'selected':''}>${SF[s]}</option>`).join('')}</select></label>
  ${kn?`<label class="w">Knob<select id="f-kn" data-f="kn">${KN.map((q,i)=>`<option value="${i}" ${i===k?'selected':''}>${esc(q[0])}</option>`).join('')}<option value="-1" ${k<0?'selected':''}>Custom diameter</option></select></label>`:''}</div>
- <div class="row" style="margin-top:10px"><button data-a="rot">Rotate</button><button data-a="dup">Duplicate</button><button data-a="del">Delete</button></div>
- <details ${dt?'open':''} id="dt" style="margin-top:10px"><summary>Dimensions</summary><p class="src">Leave height blank for a round shape.</p><div class="f">
+ <div class="row" style="margin-top:10px"><button data-a="rot">Rotate</button>${tn.length?'<button data-a="turn">Rotate inside only</button>':''}<button data-a="dup">Duplicate</button><button data-a="del">Delete</button></div>${tn.length&&p.turn?`<p class="src">Body is turned ${(4-p.turn)*90}° clockwise, seen from the wiring side.${p.k==='tog'?' The lever throws '+(brot(p)%2?'left and right.':'up and down.'):''}</p>`:''}
+ <details ${dt?'open':''} id="dt" style="margin-top:10px"><summary>Dimensions</summary><p class="src">Leave height blank for a round shape.</p><div class="f"><label class="w">Part name or number<input id="f-n" data-f="n" value="${esc(p.n)}"></label>
  ${fld('hole.0','Hole width',val(p.hole[0]))}${fld('hole.1','Hole height',p.hole[1]?val(p.hole[1]):'')}
  ${fld('out.0',kn?'Knob width':'Front width',val(p.out[0]))}${fld('out.1','Front height',p.out[1]?val(p.out[1]):'')}
  ${fld('out.2','Sticks out',val(p.out[2]))}${fld('scr','Screw centres',p.scr?val(p.scr):'')}
@@ -282,8 +393,8 @@ function insp(){const L=picked(),el=$('insp');
  <div class="row" style="margin-top:8px"><button data-a="my">Save to parts list</button></div></details><p class="src">${esc(p.src)}</p>`;
  $('dt').ontoggle=e=>dt=e.target.open}
 let dt=false,op=new Set(['Pots']),pk='';try{op=new Set(JSON.parse(localStorage.getItem(KEY+'-open'))||['Pots'])}catch{}
-function palette(){const k=JSON.stringify(S.my);if(k===pk)return;pk=k;const A=[...LIB,...S.my];
- const items=K=>{const L=A.map((p,i)=>[p,i]).filter(([p])=>K.includes(p.k)||(K.includes('any')&&!KINDS.includes(p.k)));L.sort((a,b)=>(a[0].cu||0)-(b[0].cu||0));
+function palette(){const k=JSON.stringify(S.my);if(k===pk)return;pk=k;
+ const items=K=>{const L=ofKind(K);
   return`<div class="g">${L.map(([p,i])=>`<button data-p="${i}"${p.cu?' class="cu"':''}>${esc(p.s||p.n)}</button>`).join('')}</div>`};
  const node=(n,v,path)=>`<details data-o="${esc(path)}" ${op.has(path)?'open':''}><summary>${esc(n)}</summary>${Array.isArray(v)?items(v):`<div class="sub">${Object.entries(v).map(([m,w])=>node(m,w,path+'/'+m)).join('')}</div>`}</details>`;
  $('plist').innerHTML=Object.entries(TREE).map(([n,v])=>node(n,v,n)).join('');
@@ -295,39 +406,59 @@ const KINDS=Object.values(TREE).flatMap(v=>Array.isArray(v)?v:Object.values(v).f
 function ui(){calc();const three=tab==='3d';
  $('tabs').innerHTML=[...Object.entries(SF),['3d','3D']].map(([k,n])=>{const c=S.parts.filter(p=>p.sf===k).length;return`<button data-t="${k}" aria-pressed="${k===tab}">${n}${c?' '+c:''}</button>`}).join('');
  $('empty').hidden=!!S.parts.length||three;$('flat').hidden=three;$('three').hidden=!three;
- $('c1').textContent=SF[tab]?({front:'Front panel, as the player sees it',rear:'Rear panel, from behind the amp',top:'Chassis top, from above, front edge at the bottom'})[tab]:'';
+ $('c1').textContent=inG.length?'Editing inside '+inG.map(g=>S.gn[g]).join(', ')+'. Esc to leave':SF[tab]?({front:'Front panel, as the player sees it',rear:'Rear panel, from behind the amp',top:'Chassis top, from above, front edge at the bottom'})[tab]:'';
  $('c2').textContent=tab==='top'?'From underneath, sockets and wiring':'Inside, wiring side (mirrored)';
  if(!three)flat();else draw3();dims();insp();
- $('ih').textContent=ISS.length?ISS.length+(ISS.length>1?' things':' thing')+' to look at':S.parts.length?'Everything clears':'';
- $('iss').innerHTML=ISS.slice(0,40).map((i,n)=>`<li><button data-i="${n}" class="${i.t}">${i.t==='hit'?'Collision: ':'Tight: '}${esc(i.s)}</button></li>`).join('');
+ const fit=ISS.filter(i=>i.t!=='use'),use=ISS.filter(i=>i.t==='use'),li=(i,h)=>`<li><button data-i="${ISS.indexOf(i)}" class="${i.t}">${h}${esc(i.s)}</button></li>`,ok=S.parts.filter(p=>p.ok).length;
+ $('ih').textContent=fit.length?fit.length+(fit.length>1?' things':' thing')+' to look at':S.parts.length?'Everything clears':'';
+ $('iss').innerHTML=fit.slice(0,40).map(i=>li(i,i.t==='hit'?'Collision: ':'Tight: ')).join('');
+ $('fh').textContent=use.length?use.length+(use.length>1?' pairs':' pair')+' closer than comfortable':'';$('feel').innerHTML=use.slice(0,40).map(i=>li(i,'')).join('');
+ $('cnt').textContent=S.parts.length?ok+' of '+S.parts.length+' parts confirmed':'';$('c3').hidden=!S.parts.some(p=>p.sf===tab&&crowded(p.id));
  $('undo').disabled=!hist.length;$('redo').disabled=!fut.length;
  palette();
+ $('pads').innerHTML=Object.entries(PAD).map(([k,l])=>`<label>${l}<input id="e-${k}" data-e="${k}" inputmode="decimal" value="${val(S.pad[k])}"${S.lock[k==='k'?'d':k==='l'||k==='r'?'w':'h']?' disabled title="This dimension is fixed"':''}></label>`).join('');
  $('rules').innerHTML=Object.entries(RU).map(([k,[l]])=>`<label>${l}<input id="r-${k}" data-r="${k}" inputmode="decimal" value="${val(S.r[k])}"></label>`).join('')+`<label class="w">Units<select id="r-unit"><option value="mm" ${S.unit==='mm'?'selected':''}>Millimetres</option><option value="in" ${S.unit==='in'?'selected':''}>Inches</option></select></label>`}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.t){tab=d.t;sel.clear();ui()}else if(d.p){const t=[...LIB,...S.my][+d.p];if(t.cu)dt=true;add(t);commit()}
- else if(d.a){act[d.a]();commit()}else if(d.i){const i=ISS[+d.i],p=S.parts.find(p=>p.id===i.a[0]);if(tab!=='3d')tab=p.sf;sel=new Set(i.a);ui()}});
+ if(d.t){tab=d.t;sel.clear();inG=[];from=0;commit()}else if(d.p){const t=[...LIB,...S.my][+d.p];if(t.cu)dt=true;add(t);commit()}
+ else if(d.a){act[d.a]();commit()}else if(d.m){const p=S.parts.find(p=>p.id===+d.m);inG=[...p.g];pick([p]);ui()}
+ /* two parts of one group open that group; otherwise whole groups are selected */
+ else if(d.i){const i=ISS[+d.i],[p,q]=i.a.map(a=>S.parts.find(p=>p.id===a));if(tab!=='3d')tab=p.sf;inG=[];if(q)while(p.g.length>inG.length&&p.g[inG.length]===q.g[inG.length])inG=p.g.slice(0,inG.length+1);pick(q?[p,q]:[p]);ui()}});
 document.addEventListener('change',e=>{const t=e.target,id=t.id;if(id==='file')return;
  const v=parseFloat(t.value)*U(),ok=Number.isFinite(v);
  if(id.startsWith('lk-')){const k=id[3];if(!ok||v<=0)S.lock[k]=null;else{if(k==='w')S.o.x=C.X0+(C.W-v)/2;if(k==='h')S.o.v=C.V0+(C.H-v)/2;S.lock[k]=v}}
  else if(id==='r-unit')S.unit=t.value;else if(t.dataset.r){if(ok)S.r[t.dataset.r]=Math.max(t.dataset.r==='gr'?.1:0,v)}
+ else if(t.dataset.e)S.pad[t.dataset.e]=ok?Math.max(0,v):0;
+ else if(t.dataset.l){const p=S.parts.find(p=>p.id===+t.dataset.l);if(p)p.lab=t.value.trim().slice(0,40)}
  else if(t.dataset.f){const f=t.dataset.f,L=picked(),p=L[0];if(!p)return;const R=rect(p.sf);
-  if(f==='pitch'){if(ok&&v>0){L.sort((a,b)=>a.x-b.x);const x=L[0].x;L.forEach((q,i)=>q.x=x+i*v)}}
-  else if(f==='lab')p.lab=t.value.slice(0,40);else if(f==='sf'){if(t.value!==p.sf){S.parts=S.parts.filter(q=>q!==p);tab=t.value;const q=add(p,p.lab);q.rot=p.rot}}
+  if(f==='pitch'){if(ok&&v>0){const c=u=>(xs(u)[0]+xs(u)[1])/2,U=units(L).sort((a,b)=>c(a)-c(b)),x=c(U[0]);U.forEach((u,i)=>mv(u,x+i*v-c(u)))}}
+  else if(f==='gn')S.gn[p.g[inG.length]]=t.value.trim().slice(0,40)||'Group';
+  else if(f==='gx'){if(ok)mv({L},v+R[0]-xs({L})[0])}else if(f==='gy'){if(ok)mv({L},0,(p.sf==='top'?-v:v+R[1])-rowY({L}))}
+  else if(f==='from')from=+t.value||-1;
+  else if(f==='up'){if(t.value)L.forEach(p=>p.up=t.value==='1')}
+  else if(f==='sw'){const q=[...LIB,...S.my][t.value];if(t.value===''||!q)return;if(q.cu)dt=true;L.forEach(p=>swap(p,q))}
+  else if(f==='ok'){if(t.value)L.forEach(p=>p.ok=t.value==='1')}
+  else if(f==='n')p.n=t.value.trim().slice(0,60)||p.n;
+  else if(f==='lab')p.lab=t.value.slice(0,40);else if(f==='sf'){if(t.value!==p.sf){S.parts=S.parts.filter(q=>q!==p);tab=t.value;inG=[];from=0;const q=add(p,p.lab);q.rot=p.rot;q.up=p.up;q.turn=p.turn}}
   else if(f==='kn'){if(+t.value>=0){p.out[0]=KN[t.value][1];p.out[1]=0}else dt=true}else if(f==='ld')p.lug[0]=t.value;
-  else if(f==='x'){if(ok)p.x=v+R[0]}else if(f==='y'){if(ok)p.y=p.sf==='top'?-v:v+R[1]}
+  else if(f==='x'){const b=base(p);if(ok)p.x=v+(b?b.x:R[0])}else if(f==='y'){const b=base(p);if(ok)p.y=b?b.y-v:p.sf==='top'?-v:v+R[1]}
   else if(f==='scr')p.scr=ok?Math.max(0,v):0;else{const[a,b]=f.split('.');p[a][b]=ok?Math.max(0,v):0}}
  else return;commit()});
+/* Fields are redrawn after each change, so Tab finds its next field again by id. In a group, Tab runs from label to label. */
+$('side').addEventListener('keydown',e=>{if(e.key!=='Tab')return;
+ if(e.target.dataset.l){const Q=[...$('side').querySelectorAll('[data-l]')],n=Q[Q.indexOf(e.target)+(e.shiftKey?-1:1)]?.id;if(n){e.preventDefault();e.target.blur();$(n).focus();$(n).select()}return}
+ const F=[...$('side').querySelectorAll('input:not([hidden]),select')],n=F[F.indexOf(e.target)+(e.shiftKey?-1:1)]?.id;if(n&&F.includes(e.target))setTimeout(()=>{const t=$(n);if(t&&t!==document.activeElement&&(document.activeElement===document.body||!document.activeElement)){t.focus();t.select?.()}})});
 document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const c=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
  if(c&&k==='z'){e.shiftKey?go(fut,hist):go(hist,fut)}else if(c&&k==='y')go(fut,hist);
- else if(c&&k==='a'){S.parts.forEach(p=>p.sf===tab&&sel.add(p.id));ui()}
- else if(!sel.size)return;else if(k==='delete'||k==='backspace'){act.del();commit()}else if(k==='escape'){sel.clear();ui()}
- else if(!c&&k==='r'){act.rot();commit()}else if(c&&k==='d'){act.dup();commit()}
+ else if(c&&k==='a'){S.parts.forEach(p=>p.sf===tab&&within(p)&&sel.add(p.id));ui()}
+ else if(k==='escape'){if(inG.length)out();else{sel.clear();ui()}}
+ else if(!sel.size)return;else if(c&&k==='g'){e.shiftKey?act.ungroup():act.group();commit()}else if(k==='enter'){act.enter();ui()}else if(k==='delete'||k==='backspace'){act.del();commit()}
+ else if(!c&&k==='r'){wiring?act.turn():act.rot();commit()}else if(c&&k==='d'){act.dup();commit()}
  else if(k.startsWith('arrow')){const s=S.r.gr*(e.shiftKey?10:1);picked().forEach(p=>{if(k==='arrowleft')p.x-=s;if(k==='arrowright')p.x+=s;if(k==='arrowup')p.y-=s;if(k==='arrowdown')p.y+=s});commit()}else return;e.preventDefault()});
 $('undo').onclick=()=>go(hist,fut);$('redo').onclick=()=>go(fut,hist);
 $('zi').onclick=()=>{zoom=Math.min(5,zoom*1.4);ui()};$('zo').onclick=()=>{zoom=Math.max(1,zoom/1.4);ui()};
-$('clr').onclick=()=>{const my=S.my,r=S.r,unit=S.unit;S={...fresh(),my,r,unit};sel.clear();commit();say('Cleared. Undo brings it back.')};
+$('clr').onclick=()=>{const my=S.my,r=S.r,unit=S.unit;S={...fresh(),my,r,unit};sel.clear();inG=[];commit();say('Cleared. Undo brings it back.')};
 const by=n=>LIB.find(p=>p.n===n);
-$('demo').onclick=()=>{const run=(sf,L)=>{tab=sf;sel.clear();for(const[n,l]of L)add(by(n),l)};
+$('demo').onclick=()=>{const run=(sf,L)=>{tab=sf;sel.clear();inG=[];for(const[n,l]of L)add(by(n),l)};
  run('front',[['1/4" jack, open frame','Input'],['Mini SPDT','Bright'],['Pot 24mm','Volume'],['Pot 24mm','Treble'],['Pot 24mm','Middle'],['Pot 24mm','Bass'],['Mini DPDT','Voice'],['Rotary 1P6T / 2P6T','Deep'],['Pot 24mm','Master'],['Power / standby toggle','Standby'],['Power / standby toggle','Power'],['Pilot light (jewel)','']]);
  run('rear',[['IEC inlet','Mains'],['Fuse holder','Fuse'],['1/4" jack, Cliff','Speaker'],['1/4" jack, Cliff','Ext']]);
  run('top',[['Octal socket','V4'],['Octal socket','V3'],['9-pin socket','V2'],['9-pin socket','V1']]);
@@ -341,12 +472,12 @@ async function give(name,data,type){const blob=new Blob([data],{type});
  try{await d.save({filename:name,data:blob});say('Saved '+name+'.')}catch{say('Not saved.')}}
 $('save').onclick=()=>give('amp-panel-layout.json',JSON.stringify(S,null,1),'application/json');
 $('open').onclick=()=>$('file').click();
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const n=clean(JSON.parse(await f.text()));if(!n)throw 0;S=n;sel.clear();commit();say('Opened '+f.name+'.')}catch{say('That file is not a layout saved from this page.')}};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const n=clean(JSON.parse(await f.text()));if(!n)throw 0;S=n;sel.clear();inG=[];commit();say('Opened '+f.name+'.')}catch{say('That file is not a layout saved from this page.')}};
 function template(sf){const R=rect(sf),m=10,W=R[2]+2*m,H=R[3]+2*m+16;let s=`<rect x="${R[0]}" y="${R[1]}" width="${R[2]}" height="${R[3]}" fill="none" stroke="#000" stroke-width=".25"/>`;
  for(const p of S.parts){if(p.sf!==sf)continue;const[w,h]=p.hole,q=w?shp(p,w,h,0,0,0,0):null,x=p.x,y=p.y;
-  if(q){s+=q.c?ci(x,y,w/2,'none','#000',.2):re(q.w,q.h,'none','#000',0,x,y,.2);s+=`<path d="M${x-3} ${y}h6M${x} ${y-3}v6" stroke="#000" stroke-width=".15"/><text x="${x}" y="${y+q.h/2+3.4}" font-size="2.6" text-anchor="middle">${esc(p.lab||p.n)} ${q.c?'dia '+w:q.w+' x '+q.h}</text>`}
-  if(p.scr){const v=p.rot%2;for(const k of[-1,1])s+=ci(x+(v?0:k*p.scr/2),y+(v?k*p.scr/2:0),1.65,'none','#000',.2)}}
- const by=R[1]+R[3]+12;s+=`<path d="M${R[0]} ${by}h50M${R[0]} ${by-2}v4M${R[0]+50} ${by-2}v4" stroke="#000" stroke-width=".25"/><text x="${R[0]}" y="${by+5}" font-size="3">50 mm check. ${SF[sf]} panel, outside view, holes in mm. Print at 100%.</text>`;
+  if(q){s+=q.c?ci(x,y,w/2,'none','#000',.2):re(q.w,q.h,'none','#000',0,x,y,.2);s+=`<path d="M${x-3} ${y}h6M${x} ${y-3}v6" stroke="#000" stroke-width=".15"/><text x="${x}" y="${y+q.h/2+3.4}" font-size="2.6" text-anchor="middle">${esc(p.lab||p.n)} ${q.c?'dia '+w:q.w+' x '+q.h}${p.ok?'':' (rough)'}</text>`}
+  if(p.scr){const v=brot(p)%2;for(const k of[-1,1])s+=ci(x+(v?0:k*p.scr/2),y+(v?k*p.scr/2:0),1.65,'none','#000',.2)}}
+ const by=R[1]+R[3]+12;s+=`<path d="M${R[0]} ${by}h50M${R[0]} ${by-2}v4M${R[0]+50} ${by-2}v4" stroke="#000" stroke-width=".25"/><text x="${R[0]}" y="${by+5}" font-size="3">50 mm check. ${SF[sf]} panel, outside view, holes in mm. Print at 100%.${S.parts.some(p=>p.sf===sf&&!p.ok)?' Holes marked rough are not confirmed.':''}</text>`;
  return`<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="${R[0]-m} ${R[1]-m} ${W} ${H}" font-family="Arial">${s}</svg>`}
 $('tpl').onclick=()=>{const sf=SF[tab]?tab:'front';if(!S.parts.some(p=>p.sf===sf))return say('No parts on the '+SF[sf].toLowerCase()+' panel yet.');give('drill-template-'+sf+'.svg',template(sf),'image/svg+xml')};
 
