@@ -41,6 +41,13 @@ Everything is in one file: no build step, plain script. Open it in a browser to 
 - `pull`: dragging a chassis edge. `slack` is the room on a side beyond the edge rule, `push` moves a side.
 - `tools`: the icon toolbar for the selection, drawn from `ICON`. The padlock toggles `hold`.
 - `face`, `back`: the 2D drawing of each kind from outside and from the wiring side.
+- Label view: `view` is `ctl` (Controls) or `lab` (Labels); `labv()` is true while labels are showing. Two views of one panel, not two layouts. Parts are locked in it by Justin's choice, and whole-layout controls that move parts (class `ctl`) are hidden. All of its code sits in one block, from the LABEL VIEW comment to ACTIONS. `lsel` is its selection, separate from `sel`.
+- Label styles: `styleAt` layers `DEF`, `S.st[panel]`, each group's `S.gs[id].st`, then the label's own `lb.st`. A missing key follows the layer above. `STY` lists every style key with its check: add a new one there, in `DEF` and in `styleUI`. `scope` is the layer the form edits.
+- `marks`: everything printed on a panel with its measured box. Drawing, `checkLabels` and export all use it. Issue type `lab` is a label covered by a part, touching other text or off the panel; it is never counted as a clearance problem.
+- `S.items`: text, lines, boxes and artwork that belong to the panel and stay put when parts move. A part's label belongs to the part (`lb`: x, y offset, hide, st).
+- `ART`: imported SVGs, kept out of `S` so undo stays small. They autosave under their own key and `full` puts them in saved files. `readSvg` removes scripts and outside links; every SVG goes through it, including ones in opened files.
+- `panel`: the plain panel drawing in layers, shared by the Label view and `panelFile` (SVG export). `solid`: the plain drawing of one part, shared with `draw`.
+- Fonts: CSS uses any installed font by name. The full list needs the browser's local-fonts permission (`canList`); claude.ai's frame does not pass it on, so there `COMMON` fonts found here are listed and any name can be typed. A copy of `index.html` opened directly in Chrome or Edge can list them all.
 - `draw3`: 3D view, three.js 0.128.0 loaded from jsDelivr on first use.
 
 ## Coordinates
@@ -51,10 +58,11 @@ Everything is in one file: no build step, plain script. Open it in a browser to 
 ## Things to know
 - `give` saves files. On claude.ai it uses `window.claude.use('downloads')`; anywhere else it does a plain Blob download.
 - Layouts autosave to localStorage under `amp-panel-layout-1`. localStorage is per site, so move a layout with Save / Open.
-- `clean()` validates every loaded file. Any new part field must be added there or it is dropped on load: to `cp()` if it belongs to the part type, to `clean()` itself if it belongs to the placed part (`lab`, `refs`, `up`, `hold`, `turn`, `g`). `np` is capped at 9.
+- `clean()` validates every loaded file. Any new part field must be added there or it is dropped on load: to `cp()` if it belongs to the part type, to `clean()` itself if it belongs to the placed part (`lab`, `refs`, `up`, `hold`, `turn`, `lb`, `g`). `np` is capped at 9.
+- `VER` is the file version. Raise it when an older copy of the page would drop something from a new file; opening a file from a newer version shows a warning.
 - `ok` marks a part confirmed. Swapping resets it to whatever the new part carries: rough for built-in parts, confirmed for one saved while confirmed.
 - `tidy()` runs on every commit and dissolves groups left with one member. A group never spans two panels.
-- On-screen labels are a fixed size on screen and are not part of any clearance check.
+- Labels in Controls are a fixed size on screen. Real type sizes are in the Label view.
 - Checks between different panels treat round parts as boxes, so they err on the safe side.
 - Saved parts cannot yet be removed from the parts list.
 
