@@ -30,7 +30,7 @@ Everything is in one file: no build step, plain script. Open it in a browser to 
 - On the top panel, y = 0 is the front edge and y is negative toward the back.
 
 ## Things to know
-- `window.claude.use('downloads')` exists only on claude.ai. Outside it, Save layout and Drill template report that downloads are unavailable. A plain Blob download is needed as a fallback.
+- `give` saves files. On claude.ai it uses `window.claude.use('downloads')`; anywhere else it does a plain Blob download.
 - Layouts autosave to localStorage under `amp-panel-layout-1`. localStorage is per site, so move a layout with Save layout / Open layout.
 - `clean()` validates every loaded file. Any new part field must be added to `cp()` or it is dropped on load. `np` is capped at 9.
 - Checks between different panels treat round parts as boxes, so they err on the safe side.

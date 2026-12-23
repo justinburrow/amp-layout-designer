@@ -334,7 +334,11 @@ $('demo').onclick=()=>{const run=(sf,L)=>{tab=sf;sel.clear();for(const[n,l]of L)
  const mid=sf=>{const P=S.parts.filter(p=>p.sf===sf),a=P.map(p=>p.x),c=(Math.min(...a)+Math.max(...a))/2;P.forEach(p=>{p.x=Math.round(p.x-c);if(sf==='top')p.y=-62})};Object.keys(SF).forEach(mid);tab='front';sel.clear();commit()};
 
 /* FILES */
-async function give(name,data,type){const d=await(window.claude?.use?.('downloads')??null);if(!d)return say('Downloads are not available in this view.');try{await d.save({filename:name,data:new Blob([data],{type})});say('Saved '+name+'.')}catch{say('Not saved.')}}
+// On claude.ai files go through its downloads service. Anywhere else, a normal browser download.
+async function give(name,data,type){const blob=new Blob([data],{type});
+ if(!window.claude?.use){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);return say('Downloaded '+name+'.')}
+ const d=await window.claude.use('downloads');if(!d)return say('Downloads are not available in this view.');
+ try{await d.save({filename:name,data:blob});say('Saved '+name+'.')}catch{say('Not saved.')}}
 $('save').onclick=()=>give('amp-panel-layout.json',JSON.stringify(S,null,1),'application/json');
 $('open').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const n=clean(JSON.parse(await f.text()));if(!n)throw 0;S=n;sel.clear();commit();say('Opened '+f.name+'.')}catch{say('That file is not a layout saved from this page.')}};
